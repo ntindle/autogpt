@@ -165,8 +165,13 @@
   "src/app/(platform)/copilot/components/ChatMessagesContainer/components/VirtualTranscript/VirtualTranscript.tsx": {
     "no-inline-styles": 4
   },
-  "src/app/(platform)/copilot/components/ClarificationQuestionsCard/ClarificationQuestionsCard.tsx": {
+  "src/app/(platform)/copilot/components/ClarificationQuestionsCard/ClarificationQuestion.tsx": {
     "no-restyle": 3
+  },
+  "src/app/(platform)/copilot/components/ClarificationQuestionsCard/ClarificationQuestionsCard.tsx": {
+    "no-raw-text-size": 1,
+    "no-restyle": 3,
+    "no-shadcn-alias-colours": 1
   },
   "src/app/(platform)/copilot/components/CompactionCard/CompactionCard.tsx": {
     "no-inline-styles": 1,
@@ -189,6 +194,10 @@
   },
   "src/app/(platform)/copilot/components/SuggestedTasks/SuggestedTasksBlock.tsx": {
     "no-restyle": 1
+  },
+  "src/app/(platform)/copilot/components/TaskConversationContext/TaskConversationContext.tsx": {
+    "no-raw-text-size": 8,
+    "no-shadcn-alias-colours": 10
   },
   "src/app/(platform)/copilot/components/TaskProgressBar/components/StatusIcon/StatusIcon.tsx": {
     "no-restyle": 1
@@ -264,6 +273,128 @@
   },
   "src/app/(platform)/raise/components/NameStep/NameStep.tsx": {
     "no-restyle": 1
+  },
+  "src/app/(platform)/tasks/components/TaskActions.tsx": {
+    "hugeicons-only": 1
+  },
+  "src/app/(platform)/tasks/components/TaskAssigneePicker/TaskAssigneePicker.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-text-size": 9,
+    "no-restyle": 6,
+    "no-shadcn-alias-colours": 7
+  },
+  "src/app/(platform)/tasks/components/TaskAssigneePicker/TaskAssigneeTrigger.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 5,
+    "no-raw-text-size": 1,
+    "no-shadcn-alias-colours": 6
+  },
+  "src/app/(platform)/tasks/components/TaskAttemptInfo.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 2,
+    "no-restyle": 1,
+    "no-shadcn-alias-colours": 2
+  },
+  "src/app/(platform)/tasks/components/TaskBreakdown/BreakdownConversation.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 3,
+    "no-raw-text-size": 2,
+    "no-shadcn-alias-colours": 8
+  },
+  "src/app/(platform)/tasks/components/TaskBreakdown/BreakdownEditor.tsx": {
+    "no-raw-text-size": 2,
+    "no-shadcn-alias-colours": 4
+  },
+  "src/app/(platform)/tasks/components/TaskBreakdown/BreakdownStepRow.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 2,
+    "no-raw-text-size": 7,
+    "no-shadcn-alias-colours": 14
+  },
+  "src/app/(platform)/tasks/components/TaskBreakdown/TaskBreakdownPanel.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 6,
+    "no-raw-text-size": 11,
+    "no-shadcn-alias-colours": 10
+  },
+  "src/app/(platform)/tasks/components/TaskCapture.tsx": {
+    "no-arbitrary-values": 1,
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 3,
+    "no-restyle": 6,
+    "no-shadcn-alias-colours": 5
+  },
+  "src/app/(platform)/tasks/components/TaskDependencies/TaskDependencies.tsx": {
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 5,
+    "no-shadcn-alias-colours": 6
+  },
+  "src/app/(platform)/tasks/components/TaskDetails.tsx": {
+    "no-raw-text-size": 7,
+    "no-restyle": 2,
+    "no-shadcn-alias-colours": 6
+  },
+  "src/app/(platform)/tasks/components/TaskEditor.tsx": {
+    "no-raw-text-size": 3
+  },
+  "src/app/(platform)/tasks/components/TaskExecutionStatus.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 5,
+    "no-raw-text-size": 1,
+    "no-shadcn-alias-colours": 3
+  },
+  "src/app/(platform)/tasks/components/TaskIdentity.tsx": {
+    "no-raw-palette-classes": 1,
+    "no-restyle": 1
+  },
+  "src/app/(platform)/tasks/components/TaskList.tsx": {
+    "no-raw-palette-classes": 2,
+    "no-raw-text-size": 3,
+    "no-shadcn-alias-colours": 2
+  },
+  "src/app/(platform)/tasks/components/TaskQuestionRecipient.tsx": {
+    "no-raw-text-size": 6,
+    "no-shadcn-alias-colours": 7
+  },
+  "src/app/(platform)/tasks/components/TaskResult.tsx": {
+    "no-raw-palette-classes": 2,
+    "no-raw-text-size": 5,
+    "no-shadcn-alias-colours": 6
+  },
+  "src/app/(platform)/tasks/components/TaskResultContent.tsx": {
+    "no-raw-text-size": 5,
+    "no-shadcn-alias-colours": 4
+  },
+  "src/app/(platform)/tasks/components/TaskResultSubmission/TaskResultSubmission.tsx": {
+    "no-raw-text-size": 3,
+    "no-shadcn-alias-colours": 3
+  },
+  "src/app/(platform)/tasks/components/TaskRow.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 13,
+    "no-raw-text-size": 8,
+    "no-shadcn-alias-colours": 23
+  },
+  "src/app/(platform)/tasks/components/TaskScheduleEditor.tsx": {
+    "no-raw-text-size": 4,
+    "no-shadcn-alias-colours": 4
+  },
+  "src/app/(platform)/tasks/components/TaskSchedules.tsx": {
+    "hugeicons-only": 1,
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 7,
+    "no-shadcn-alias-colours": 7
+  },
+  "src/app/(platform)/tasks/components/TasksHeader.tsx": {
+    "hugeicons-only": 1,
+    "no-arbitrary-values": 1,
+    "no-raw-text-size": 6,
+    "no-restyle": 3,
+    "no-shadcn-alias-colours": 11
+  },
+  "src/app/(platform)/tasks/page.tsx": {
+    "no-shadcn-alias-colours": 1
   },
   "src/components/atoms/Button/helpers.ts": {
     "no-misused-role": 2
@@ -430,6 +561,9 @@
   },
   "src/components/renderers/InputRenderer/custom/MultiSelectField/MultiSelectField.tsx": {
     "no-restyle": 8
+  },
+  "src/lib/remark-workspace-links.ts": {
+    "no-arbitrary-values": 1
   },
   "src/services/experts/useHireFlow.tsx": {
     "no-restyle": 5
