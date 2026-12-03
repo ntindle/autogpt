@@ -10,7 +10,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 
 import { useToast } from "@/components/useToast";
-import { isSessionID } from "@/lib/api/chat";
+import { isSessionID } from "@/lib/sessionID";
 import { ApiError } from "@/lib/api/client";
 import {
   type ExpertDetail,
