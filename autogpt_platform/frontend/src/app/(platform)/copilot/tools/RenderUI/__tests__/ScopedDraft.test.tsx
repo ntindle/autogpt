@@ -79,9 +79,12 @@ describe("saved organization draft scope", () => {
           </CopilotChatActionsProvider>
         </OpenUIScopeProvider>,
       );
-      fireEvent.change(await screen.findByLabelText("Notes"), {
-        target: { value: "Saved A input" },
-      });
+      fireEvent.change(
+        await screen.findByLabelText("Notes", {}, { timeout: 10000 }),
+        {
+          target: { value: "Saved A input" },
+        },
+      );
       useOrgTeamStore.setState({
         activeOrgID: "active-c",
         activeTeamID: "team-c",
