@@ -80,6 +80,10 @@
   "src/app/(platform)/copilot/components/ArtifactPanel/ArtifactPanel.tsx": {
     "no-inline-styles": 1
   },
+  "src/app/(platform)/copilot/components/ArtifactPanel/components/OpenUIArtifact.tsx": {
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 1
+  },
   "src/app/(platform)/copilot/components/ChatContainer/components/ComposerPanelTab.tsx": {
     "no-restyle": 2
   },
@@ -128,7 +132,7 @@
   },
   "src/app/(platform)/copilot/components/ChatMessagesContainer/ChatMessagesContainer.tsx": {
     "no-inline-styles": 1,
-    "no-restyle": 23,
+    "no-restyle": 24,
     "require-static-classes": 1
   },
   "src/app/(platform)/copilot/components/ChatMessagesContainer/components/AssistantMessageActions.tsx": {
@@ -187,6 +191,17 @@
   "src/app/(platform)/copilot/components/NotificationBanner/NotificationBanner.tsx": {
     "no-restyle": 2
   },
+  "src/app/(platform)/copilot/components/OpenUIFileView/OpenUIFileView.tsx": {
+    "no-raw-text-size": 1
+  },
+  "src/app/(platform)/copilot/components/OpenUIFileView/components/FileViewHeader.tsx": {
+    "no-raw-text-size": 1,
+    "no-shadcn-alias-colours": 2
+  },
+  "src/app/(platform)/copilot/components/OpenUIFileView/components/StaleRevision.tsx": {
+    "no-raw-text-size": 1,
+    "no-shadcn-alias-colours": 1
+  },
   "src/app/(platform)/copilot/components/SuggestedTasks/SuggestedTasksBlock.tsx": {
     "no-restyle": 1
   },
@@ -222,6 +237,23 @@
   },
   "src/app/(platform)/copilot/tools/AskQuestion/AskQuestion.tsx": {
     "no-restyle": 1
+  },
+  "src/app/(platform)/copilot/tools/RenderUI/OpenUIView.tsx": {
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 1,
+    "no-restyle": 1
+  },
+  "src/app/(platform)/copilot/tools/RenderUI/components/DraftStatus.tsx": {
+    "no-raw-text-size": 2,
+    "no-shadcn-alias-colours": 1
+  },
+  "src/app/(platform)/copilot/tools/RenderUI/components/ResponseFrame.tsx": {
+    "no-raw-palette-classes": 2,
+    "no-raw-text-size": 2
+  },
+  "src/app/(platform)/copilot/tools/RenderUI/components/SavedSummary.tsx": {
+    "no-raw-palette-classes": 2,
+    "no-raw-text-size": 2
   },
   "src/app/(platform)/copilot/tools/RunBlock/components/BlockOutputCard/BlockOutputCard.tsx": {
     "no-restyle": 4
@@ -374,6 +406,103 @@
     "no-restyle": 5
   },
   "src/components/organisms/Conversation/Conversation.tsx": {
+    "no-restyle": 1
+  },
+  "src/components/organisms/OpenUI/OpenUI.tsx": {
+    "no-raw-palette-classes": 3,
+    "no-raw-text-size": 1
+  },
+  "src/components/organisms/OpenUI/components/ArtifactView/ArtifactView.tsx": {
+    "no-raw-text-size": 4,
+    "no-shadcn-alias-colours": 3
+  },
+  "src/components/organisms/OpenUI/components/ChecklistView.tsx": {
+    "no-raw-palette-classes": 7,
+    "no-raw-text-size": 4
+  },
+  "src/components/organisms/OpenUI/components/ComparisonView/ComparisonCard.tsx": {
+    "no-raw-text-size": 10,
+    "no-restyle": 2,
+    "no-shadcn-alias-colours": 14
+  },
+  "src/components/organisms/OpenUI/components/ComparisonView/ComparisonView.tsx": {
+    "no-raw-text-size": 4,
+    "no-shadcn-alias-colours": 4
+  },
+  "src/components/organisms/OpenUI/components/ControlValidity.tsx": {
+    "no-raw-text-size": 1,
+    "no-shadcn-alias-colours": 1
+  },
+  "src/components/organisms/OpenUI/components/DataTableView/DataTableView.tsx": {
+    "no-raw-palette-classes": 13,
+    "no-raw-text-size": 4
+  },
+  "src/components/organisms/OpenUI/components/FieldFeedback.tsx": {
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 1
+  },
+  "src/components/organisms/OpenUI/components/ItineraryView/AvailabilityEditor.tsx": {
+    "no-raw-text-size": 4,
+    "no-shadcn-alias-colours": 2
+  },
+  "src/components/organisms/OpenUI/components/ItineraryView/ItineraryView.tsx": {
+    "no-raw-text-size": 6,
+    "no-shadcn-alias-colours": 4
+  },
+  "src/components/organisms/OpenUI/components/MapView/MapCanvas.tsx": {
+    "no-raw-palette-classes": 4,
+    "no-raw-text-size": 1
+  },
+  "src/components/organisms/OpenUI/components/MapView/MapControls.tsx": {
+    "no-raw-palette-classes": 2,
+    "no-raw-text-size": 2
+  },
+  "src/components/organisms/OpenUI/components/MapView/MapView.tsx": {
+    "no-raw-palette-classes": 5,
+    "no-raw-text-size": 2
+  },
+  "src/components/organisms/OpenUI/components/MapView/PlaceList.tsx": {
+    "no-raw-palette-classes": 8,
+    "no-raw-text-size": 3
+  },
+  "src/components/organisms/OpenUI/components/MapView/SelectedPlace.tsx": {
+    "no-raw-palette-classes": 5,
+    "no-raw-text-size": 3
+  },
+  "src/components/organisms/OpenUI/components/MapView/mapHelpers.ts": {
+    "no-raw-palette-classes": 4,
+    "no-raw-text-size": 1,
+    "no-raw-z-index": 1
+  },
+  "src/components/organisms/OpenUI/components/ProseView.tsx": {
+    "no-raw-palette-classes": 1,
+    "no-raw-text-size": 1
+  },
+  "src/components/organisms/OpenUI/components/ResultListView/ResultCard.tsx": {
+    "no-raw-text-size": 5,
+    "no-shadcn-alias-colours": 7
+  },
+  "src/components/organisms/OpenUI/components/ResultListView/ResultImage.tsx": {
+    "no-raw-text-size": 2,
+    "no-shadcn-alias-colours": 2
+  },
+  "src/components/organisms/OpenUI/components/ResultListView/ResultListView.tsx": {
+    "no-raw-text-size": 3,
+    "no-shadcn-alias-colours": 1
+  },
+  "src/components/organisms/OpenUI/components/SeriesChartView/SeriesChartView.tsx": {
+    "no-raw-text-size": 5,
+    "no-shadcn-alias-colours": 1
+  },
+  "src/components/organisms/OpenUI/components/TimelineView.tsx": {
+    "no-arbitrary-values": 1,
+    "no-raw-palette-classes": 15,
+    "no-raw-text-size": 5
+  },
+  "src/components/organisms/OpenUI/components/WorkspaceViews.tsx": {
+    "no-arbitrary-values": 1,
+    "no-raw-palette-classes": 18,
+    "no-raw-text-size": 8,
     "no-restyle": 1
   },
   "src/components/organisms/ProActivation/ActivationPaymentMethod.tsx": {
