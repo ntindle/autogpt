@@ -111,7 +111,10 @@ class FrontendBuildConfigurationTest(unittest.TestCase):
 
     def test_org_override_is_unset_by_default_in_both_image_paths(self) -> None:
         name = "NEXT_PUBLIC_FORCE_FLAG_SHOW_ORG_SETTINGS"
-        for path in (DOCKERFILE_PATH, ARTIFACT_DELTA_PATH):
+        self.assertNotIn(
+            "NEXT_PUBLIC_LAUNCHDARKLY", DOCKERFILE_PATH.read_text(encoding="utf-8")
+        )
+        for path in (ARTIFACT_DELTA_PATH,):
             with self.subTest(path=path.name):
                 dockerfile = path.read_text(encoding="utf-8")
                 self.assertEqual(dockerfile.count(f'ARG {name}=""'), 2)
@@ -124,10 +127,13 @@ class FrontendBuildConfigurationTest(unittest.TestCase):
         self.assertIn(f'variable "{name}" {{\n  default = ""\n}}', bake)
         self.assertIn(f"{name} = {name}", bake)
 
-    def test_frontend_launchdarkly_can_be_configured_without_image_source_edits(
+    def test_launchdarkly_arguments_remain_only_in_the_legacy_delta_image(
         self,
     ) -> None:
-        for path in (DOCKERFILE_PATH, ARTIFACT_DELTA_PATH):
+        self.assertNotIn(
+            "NEXT_PUBLIC_LAUNCHDARKLY", DOCKERFILE_PATH.read_text(encoding="utf-8")
+        )
+        for path in (ARTIFACT_DELTA_PATH,):
             with self.subTest(path=path.name):
                 dockerfile = path.read_text(encoding="utf-8")
                 self.assertIn("ARG NEXT_PUBLIC_LAUNCHDARKLY_ENABLED=false", dockerfile)
@@ -174,8 +180,63 @@ class AccountRegistrationTest(unittest.TestCase):
         self.assertIn("account registration is closed", result.stdout)
         self.assertTrue(result.stdout.endswith("false\n"))
 
+    def test_allowlist_limits_signup(self) -> None:
+        result = self._configure(
+            "https://autogpt.example.com",
+            signup_allowlist="owner@example.com",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("account registration is limited", result.stdout)
+        self.assertNotIn("open account registration is enabled", result.stdout)
+        self.assertTrue(result.stdout.endswith("true\n"))
+
+    def test_blank_allowlist_leaves_signup_open(self) -> None:
+        result = self._configure("https://autogpt.example.com", signup_allowlist=" , ")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("open account registration is enabled", result.stdout)
+        self.assertNotIn("account registration is limited", result.stdout)
+        self.assertTrue(result.stdout.endswith("true\n"))
+
+    def test_unicode_whitespace_allowlist_leaves_signup_open(self) -> None:
+        # The frontend trims entries with JavaScript's trim(), which also strips
+        # no-break spaces and the byte-order mark.
+        for locale in (None, "C.UTF-8"):
+            with self.subTest(locale=locale):
+                result = self._configure(
+                    "https://autogpt.example.com",
+                    signup_allowlist="﻿,  ,　",
+                    locale=locale,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("open account registration is enabled", result.stdout)
+                self.assertNotIn("account registration is limited", result.stdout)
+                self.assertTrue(result.stdout.endswith("true\n"))
+
+    def test_padded_allowlist_entry_limits_signup(self) -> None:
+        result = self._configure(
+            "https://autogpt.example.com",
+            signup_allowlist=" owner@example.com﻿",
+            locale="C.UTF-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("account registration is limited", result.stdout)
+
+    def test_closed_signup_ignores_allowlist(self) -> None:
+        result = self._configure(
+            "http://localhost:3000",
+            allow_new_accounts="false",
+            signup_allowlist="owner@example.com",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("account registration is closed", result.stdout)
+        self.assertTrue(result.stdout.endswith("false\n"))
+
     def _configure(
-        self, public_url: str, allow_new_accounts: str | None = None
+        self,
+        public_url: str,
+        allow_new_accounts: str | None = None,
+        signup_allowlist: str | None = None,
+        locale: str | None = None,
     ) -> subprocess.CompletedProcess[str]:
         environment = {
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
@@ -184,6 +245,10 @@ class AccountRegistrationTest(unittest.TestCase):
         }
         if allow_new_accounts is not None:
             environment["AUTH_ALLOW_NEW_ACCOUNTS"] = allow_new_accounts
+        if signup_allowlist is not None:
+            environment["AUTH_SIGNUP_ALLOWLIST"] = signup_allowlist
+        if locale is not None:
+            environment["LC_ALL"] = locale
         return subprocess.run(
             [
                 "bash",
@@ -217,17 +282,17 @@ class EnvironmentPolicyTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.splitlines()[-1], "false")
 
-    def test_local_team_password_signup_opt_in_keeps_auth_enabled(self) -> None:
+    def test_local_team_password_signup_opt_in_keeps_verification_policy(self) -> None:
         result = self._configure(
             output=(
                 "$AUTH_ALLOW_LOCAL_TEAM_PASSWORD_SIGNUP "
-                "$ENABLE_AUTH $AUTH_REQUIRE_EMAIL_VERIFICATION"
+                "$AUTH_REQUIRE_EMAIL_VERIFICATION"
             ),
             AUTH_ALLOW_LOCAL_TEAM_PASSWORD_SIGNUP="true",
         )
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.splitlines()[-1], "true true false")
+        self.assertEqual(result.stdout.splitlines()[-1], "true false")
 
     def test_rejects_invalid_local_team_password_signup_toggle(self) -> None:
         result = self._configure(AUTH_ALLOW_LOCAL_TEAM_PASSWORD_SIGNUP="yes")

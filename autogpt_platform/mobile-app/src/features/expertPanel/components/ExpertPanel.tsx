@@ -48,7 +48,12 @@ export function ExpertPanel({
         },
       ]}
     >
-      <PanelTopBar sessionID={sessionID} onClose={onClose} />
+      <PanelTopBar
+        sessionID={sessionID}
+        expertID={expertID}
+        expertName={name}
+        onClose={onClose}
+      />
       <View style={styles.identity}>
         <ExpertAvatar
           name={name}

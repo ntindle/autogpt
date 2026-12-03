@@ -93,6 +93,7 @@ export function SignupPage({ allowTeamPassword }: Props) {
       <FormProvider {...form}>
         <form
           ref={formRef}
+          method="post"
           onSubmit={handleSubmit}
           className="flex w-full flex-col gap-1"
         >
