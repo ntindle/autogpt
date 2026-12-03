@@ -1,4 +1,4 @@
-import { globalRegistry } from "@/components/contextual/OutputRenderers";
+import * as messageHelpers from "../components/ChatMessagesContainer/helpers";
 import { server } from "@/mocks/mock-server";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -415,11 +415,11 @@ describe.each(STREAM_PATHS)("overwriting a file on the %s path", (path) => {
   });
 
   it("recovers when the old version crashed the preview and the new one renders", async () => {
-    const getRenderer = globalRegistry.getRenderer.bind(globalRegistry);
-    vi.spyOn(globalRegistry, "getRenderer").mockImplementation(
-      (content, metadata) => {
+    const resolveUrls = messageHelpers.resolveWorkspaceUrls;
+    vi.spyOn(messageHelpers, "resolveWorkspaceUrls").mockImplementation(
+      (content, ...args) => {
         if (content === V1_TEXT) throw new Error("Cannot render version one");
-        return getRenderer(content, metadata);
+        return resolveUrls(content, ...args);
       },
     );
     fileDownloads();
