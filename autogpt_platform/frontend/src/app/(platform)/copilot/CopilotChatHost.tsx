@@ -127,6 +127,7 @@ function ChatHostView({
     sessionChatStatus,
     sessionSentFrom,
     sessionAutopilotMode,
+    sessionIsMultiplayer,
     chatLlmAuthProvider,
     expertIdentity,
     isResolvingExpertIdentity,
@@ -264,6 +265,7 @@ function ChatHostView({
               onBackendTurn={followBackendTurn}
               floatingControls={floatingControls}
               isLocalSession={isLocalSession}
+              sessionIsMultiplayer={sessionIsMultiplayer}
             />
           </div>
           <RateLimitGate
