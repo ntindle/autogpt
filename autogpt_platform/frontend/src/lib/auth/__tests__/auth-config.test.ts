@@ -347,6 +347,7 @@ describe("auth config", () => {
       "jwt",
       "supabase-bridge",
       "mobile-app-origin",
+      "sign-in-code",
       "next-cookies",
     ]);
     expect(mobileAppOriginMock).toHaveBeenCalledWith(
