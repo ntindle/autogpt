@@ -3334,8 +3334,8 @@ class TestStreamChatCompletionRetryIntegration:
 
         events = []
         with contextlib.ExitStack() as stack:
-            # Patch asyncio.sleep to avoid actual delays in the test.
-            stack.enter_context(patch(f"{_SVC}.asyncio.sleep", new_callable=AsyncMock))
+            # Patch the service's sleep to avoid actual delays in the test.
+            stack.enter_context(patch(f"{_SVC}.sleep", new_callable=AsyncMock))
             for target, kwargs in patches:
                 stack.enter_context(patch(target, **kwargs))
             async for event in stream_chat_completion_sdk(
@@ -3421,8 +3421,8 @@ class TestStreamChatCompletionRetryIntegration:
 
         events = []
         with contextlib.ExitStack() as stack:
-            # Patch asyncio.sleep to avoid actual delays in the test.
-            stack.enter_context(patch(f"{_SVC}.asyncio.sleep", new_callable=AsyncMock))
+            # Patch the service's sleep to avoid actual delays in the test.
+            stack.enter_context(patch(f"{_SVC}.sleep", new_callable=AsyncMock))
             for target, kwargs in patches:
                 stack.enter_context(patch(target, **kwargs))
             async for event in stream_chat_completion_sdk(
@@ -3518,7 +3518,7 @@ class TestStreamChatCompletionRetryIntegration:
         events = []
         mocks: dict[str, MagicMock] = {}
         with contextlib.ExitStack() as stack:
-            stack.enter_context(patch(f"{_SVC}.asyncio.sleep", new_callable=AsyncMock))
+            stack.enter_context(patch(f"{_SVC}.sleep", new_callable=AsyncMock))
             for target, kwargs in patches:
                 mocks[target] = stack.enter_context(patch(target, **kwargs))
             async for event in stream_chat_completion_sdk(

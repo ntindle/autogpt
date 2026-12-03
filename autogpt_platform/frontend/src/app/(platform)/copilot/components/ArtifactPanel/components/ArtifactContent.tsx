@@ -295,7 +295,7 @@ function ArtifactRenderer({
   if (classification.type === "markdown") {
     return (
       <div className="min-w-0 p-4">
-        <MessageResponse mode="static">
+        <MessageResponse key={content} mode="static">
           {resolveWorkspaceUrls(content)}
         </MessageResponse>
       </div>

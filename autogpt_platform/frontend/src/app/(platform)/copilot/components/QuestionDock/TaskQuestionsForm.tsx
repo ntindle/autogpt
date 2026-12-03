@@ -1,5 +1,5 @@
 import { useTaskScope } from "@/services/tasks/TaskScopeContext";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetV2GetSessionQueryKey } from "@/app/api/__generated__/endpoints/chat/chat";
 import {
@@ -45,14 +45,13 @@ export function TaskQuestionsForm({
   });
   const answer = useTaskQuestionAnswer();
   const cache = useQueryClient();
-  const resolvedID = useRef(taskBinding.taskID);
+  const [resolvedID, setResolvedID] = useState(taskBinding.taskID);
   const matching = query.data?.tasks.find(
     (task) => task.question?.id === taskBinding.questionID,
   );
-  if (matching?.id) resolvedID.current = matching.id;
+  if (matching?.id && matching.id !== resolvedID) setResolvedID(matching.id);
   const task =
-    matching ??
-    query.data?.tasks.find((task) => task.id === resolvedID.current);
+    matching ?? query.data?.tasks.find((task) => task.id === resolvedID);
   const sessionID = task?.session_id;
   const version = task?.version;
   const dispatchState = task?.dispatch_state;
