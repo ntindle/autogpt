@@ -12,7 +12,9 @@ interface Props {
 export function ChatSenderRegistration({ sessionId, onSend }: Props) {
   const { ownerId, organizationId, teamId } = useOpenUIScope();
   const latest = useRef(onSend);
-  latest.current = onSend;
+  useEffect(() => {
+    latest.current = onSend;
+  }, [onSend]);
   useEffect(
     () =>
       registerChatSender(sessionId, (text) => latest.current(text), {
