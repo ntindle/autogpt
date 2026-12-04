@@ -47,9 +47,9 @@ ENV NODE_ENV=production \
     BETTER_AUTH_SECRET=build-only-placeholder-not-used-at-runtime \
     DATABASE_URL="postgresql:///postgres?host=%2Frun%2Fpostgresql&user=autogpt_frontend"
 
-# `pnpm build` sets the build's heap cap itself (16 GiB, through cross-env in
-# package.json), so a NODE_OPTIONS cap here never took effect. A lower cap
-# doesn't get the build under 8 GiB either; see "Requirements" in
+# `pnpm build` keeps a NODE_OPTIONS heap cap its caller sets
+# (frontend/scripts/build.mjs) and uses 16 GiB when none is set. A cap below
+# 8 GiB doesn't get the build through; see "Requirements" in
 # docs/platform/single-container.md.
 RUN pnpm run generate:api \
     && NODE_OPTIONS="--max-old-space-size=${FRONTEND_BUILD_HEAP_MB}" pnpm build \
