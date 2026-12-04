@@ -69,9 +69,9 @@ from backend.copilot.response_model import (
 from backend.copilot.sdk.compaction import CompactionStats
 from backend.copilot.sdk.env import DISABLE_SLASH_COMMANDS_FLAG
 from backend.copilot.sdk.service import _RestoreResult, stream_chat_completion_sdk
-from backend.copilot.tools import DEFERRED_TOOL_NAMES
 from backend.copilot.stream_checkpoint import turn_checkpoint
 from backend.copilot.stream_drift.recording import saving_into
+from backend.copilot.tools import DEFERRED_TOOL_NAMES
 from backend.copilot.transcript import (
     TranscriptDownload,
     _flatten_assistant_content,
