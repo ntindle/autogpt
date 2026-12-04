@@ -26,7 +26,7 @@ export function SavedSummary({
         </p>
       )}
       {summary && (
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">
+        <p className="text-sm text-zinc-800 leading-relaxed whitespace-pre-wrap">
           {summary}
         </p>
       )}

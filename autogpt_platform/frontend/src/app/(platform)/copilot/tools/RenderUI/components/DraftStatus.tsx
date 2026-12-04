@@ -19,7 +19,7 @@ export function DraftStatus({ draft, hideSaving = false }: Props) {
         </p>
       )}
       {draft.syncError && (
-        <div role="alert" className="space-y-2 text-sm">
+        <div role="alert" className="text-sm space-y-2">
           <p>{draft.syncError}</p>
           <div className="flex flex-wrap gap-2">
             <Button
