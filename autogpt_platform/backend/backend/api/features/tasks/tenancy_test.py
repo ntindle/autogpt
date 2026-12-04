@@ -30,7 +30,7 @@ async def test_task_chat_scope_requires_ownership_and_live_access(found, allowed
             with pytest.raises(HTTPException) as exc:
                 await routes.get_task_session_scope("chat-1", "owner-1")
             assert exc.value.status_code == 404
-        lookup.assert_awaited_once_with("chat-1", "owner-1")
+        lookup.assert_awaited_once_with("chat-1", "owner-1", participants=True)
         if found:
             access.assert_awaited_once_with(
                 "owner-1", "saved-org", "saved-team", "view"

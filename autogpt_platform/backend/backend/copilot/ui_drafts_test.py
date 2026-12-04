@@ -10,6 +10,7 @@ from prisma import Json
 from prisma.errors import PrismaError
 from pydantic import ValidationError
 
+from backend.copilot import participants_db
 from backend.copilot.db import add_chat_message, create_chat_session
 from backend.copilot.ui_drafts import UIDraftWrite, read_draft, write_draft
 from backend.copilot.ui_view_files import (
@@ -111,6 +112,50 @@ async def test_drafts_are_owner_scoped_and_survive_reload(draft_user):
             assert error.value.status_code == 404
     finally:
         await db.prisma.chatsession.delete(where={"id": session})
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_people_in_a_multiplayer_chat_see_its_views_but_only_its_creator_edits_them(
+    draft_user,
+):
+    teammate = str(uuid4())
+    await db.prisma.user.create(
+        data={"id": teammate, "email": f"ui-draft-{teammate}@example.invalid"}
+    )
+    session = await _view(draft_user)
+    try:
+        state = {"trip": {"notes": {"value": "Window seat", "componentType": "Field"}}}
+        await write_draft(
+            draft_user,
+            session,
+            "trip",
+            UIDraftWrite(tool_call_id="view-one", expected_revision=0, state=state),
+        )
+        with pytest.raises(HTTPException) as before:
+            await read_draft(teammate, session, "trip", "view-one")
+        assert before.value.status_code == 404
+
+        await participants_db.add_chat_participants(
+            session, draft_user, draft_user, [teammate]
+        )
+
+        seen = await read_draft(teammate, session, "trip", "view-one")
+        assert (seen.revision, seen.state, seen.writable) == (1, state, False)
+        assert (await read_draft(draft_user, session, "trip", "view-one")).writable
+        with pytest.raises(HTTPException) as edit:
+            await write_draft(
+                teammate,
+                session,
+                "trip",
+                UIDraftWrite(tool_call_id="view-one", expected_revision=1, state={}),
+            )
+        assert edit.value.status_code == 404
+        assert (
+            await read_draft(draft_user, session, "trip", "view-one")
+        ).state == state
+    finally:
+        await db.prisma.chatsession.delete(where={"id": session})
+        await db.prisma.user.delete(where={"id": teammate})
 
 
 @pytest.mark.asyncio(loop_scope="session")

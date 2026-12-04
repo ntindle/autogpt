@@ -33,7 +33,7 @@ async def get_ui_draft(
     tool_call_id: Annotated[str, Query(min_length=1, max_length=256)],
     ctx: Context,
 ) -> UIDraftResponse:
-    await _validate_and_get_session(session_id, user_id, ctx)
+    await _validate_and_get_session(session_id, user_id, ctx, participants=True)
     return await read_draft(user_id, session_id, view_id, tool_call_id)
 
 

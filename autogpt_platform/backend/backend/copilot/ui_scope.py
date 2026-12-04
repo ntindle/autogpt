@@ -4,8 +4,7 @@ from typing import TypeVar
 from fastapi import HTTPException
 
 from backend.api.features.experts.experts_db import owns_active_expert
-from backend.copilot.db import get_chat_session_metadata
-from backend.copilot.model import ChatSessionInfo
+from backend.copilot.model import ChatSessionInfo, get_chat_session_metadata
 from backend.data.db_accessors import (
     LiveResourceAccessRevoked,
     live_resource_lease,
@@ -40,13 +39,22 @@ async def run_session_view_action(
     access: ResourceAccess,
     action: Callable[[ChatSessionInfo], Awaitable[T]],
 ) -> T:
-    session = await get_chat_session_metadata(session_id)
-    if session is None or session.user_id != user_id:
+    # Everyone in a multiplayer chat sees its views; changing or saving them
+    # stays its creator's, like the chat's other state.
+    participants = access == "view"
+    session = await get_chat_session_metadata(
+        session_id, user_id, participants=participants
+    )
+    if session is None:
         raise HTTPException(404, "Interactive view not found")
 
     async def run() -> T:
         await require_exact_chat_session_scope(
-            session_id, user_id, session.organization_id, session.team_id
+            session_id,
+            user_id,
+            session.organization_id,
+            session.team_id,
+            participants=participants,
         )
         if (
             access != "view"

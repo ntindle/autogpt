@@ -86,14 +86,18 @@ class PublishedView(BaseModel):
 async def read_draft(
     user_id: str, session_id: str, view_id: str, tool_call_id: str
 ) -> UIDraftResponse:
-    return await run_session_view_action(
-        user_id,
-        session_id,
-        "view",
-        lambda session: _read_draft(
-            user_id, session_id, view_id, tool_call_id, session
-        ),
-    )
+    """The chat's view as it stands. In a multiplayer chat its views are its
+    creator's: everyone in it reads them, and only the creator edits them."""
+
+    async def read(session: ChatSessionInfo) -> UIDraftResponse:
+        draft = await _read_draft(
+            session.user_id, session_id, view_id, tool_call_id, session
+        )
+        if session.user_id != user_id:
+            return draft.model_copy(update={"writable": False})
+        return draft
+
+    return await run_session_view_action(user_id, session_id, "view", read)
 
 
 async def _read_draft(

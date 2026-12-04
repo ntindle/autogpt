@@ -90,7 +90,8 @@ async def create_task(
     "/conversation/{session_id}/scope", operation_id="get_workspace_task_session_scope"
 )
 async def get_task_session_scope(session_id: str, user_id: UserID) -> TaskSessionScope:
-    session = await get_chat_session_metadata(session_id, user_id)
+    # Anyone in a multiplayer chat opens it in the workspace it belongs to.
+    session = await get_chat_session_metadata(session_id, user_id, participants=True)
     if session is None or not await has_live_resource_access(
         user_id, session.organization_id, session.team_id, "view"
     ):
