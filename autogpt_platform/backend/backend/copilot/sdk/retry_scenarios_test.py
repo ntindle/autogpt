@@ -69,6 +69,7 @@ from backend.copilot.response_model import (
 from backend.copilot.sdk.compaction import CompactionStats
 from backend.copilot.sdk.env import DISABLE_SLASH_COMMANDS_FLAG
 from backend.copilot.sdk.service import _RestoreResult, stream_chat_completion_sdk
+from backend.copilot.tools import DEFERRED_TOOL_NAMES
 from backend.copilot.stream_checkpoint import turn_checkpoint
 from backend.copilot.stream_drift.recording import saving_into
 from backend.copilot.transcript import (
@@ -1053,18 +1054,6 @@ def _make_sdk_patches(
         (
             f"{_SVC}.build_skills_update_notice",
             dict(new_callable=AsyncMock, return_value=""),
-        ),
-        (
-            f"{_SVC}.build_session_context",
-            dict(new_callable=AsyncMock, return_value=""),
-        ),
-        (f"{_SVC}._update_title_async", dict(new_callable=AsyncMock)),
-        (
-            f"{_SVC}.inject_user_context",
-            dict(
-                new_callable=AsyncMock,
-                side_effect=lambda understanding, message, *args, **kwargs: message,
-            ),
         ),
         (f"{_SVC}.get_redis_async", dict(new_callable=AsyncMock)),
         (
@@ -2458,13 +2447,18 @@ class TestStreamChatCompletionRetryIntegration:
             "hidden_tool_names"
         ]
         assert "delete_workspace_file" in hidden
-        assert (
-            not {"connect_integration", "run_block", "run_mcp_tool", "read_skill"}
-            & hidden
-        )
+        # Blocks and MCP tools run through run_capability now; these are the
+        # normal tools a task's turn still needs by name or capability.
+        normal = {"connect_integration", "read_skill"}
+        assert not normal & hidden
         options = captured[f"{_SVC}.ClaudeSDKClient"].call_args.kwargs["options"]
-        for name in ("connect_integration", "run_block", "run_mcp_tool", "read_skill"):
-            assert f"mcp__copilot__{name}" in options.allowed_tools
+        # A deferred tool is reached through run_capability, not by its name.
+        assert "mcp__copilot__run_capability" in options.allowed_tools
+        for name in normal:
+            assert (
+                f"mcp__copilot__{name}" in options.allowed_tools
+                or name in DEFERRED_TOOL_NAMES
+            )
         assert bool(options.resume) == resumed
 
     @pytest.mark.asyncio
