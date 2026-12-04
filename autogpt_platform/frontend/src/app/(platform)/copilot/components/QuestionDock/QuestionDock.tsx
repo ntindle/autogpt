@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -28,6 +29,7 @@ import {
   type PendingQuestions,
 } from "./helpers";
 import { TaskQuestionsForm } from "./TaskQuestionsForm";
+import { failureMessage } from "../../helpers/failureMessage";
 import type { TaskQuestionBinding } from "./helpers";
 import {
   questionNeedsHumanAnswer,
@@ -80,10 +82,14 @@ export function QuestionAnswerForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const submissionRef = useRef(false);
+  // The chain entry calls whichever callbacks are current when it runs, so
+  // a new callback doesn't re-register the entry.
   const onAnswerRef = useRef(onAnswer);
-  onAnswerRef.current = onAnswer;
   const recipientRef = useRef(renderRecipient);
-  recipientRef.current = renderRecipient;
+  useLayoutEffect(() => {
+    onAnswerRef.current = onAnswer;
+    recipientRef.current = renderRecipient;
+  });
   const hasRecipients = Boolean(renderRecipient);
   const taskLinked = Boolean(onAnswer);
   const dismissed = dockId === dismissedId;
@@ -154,20 +160,21 @@ export function QuestionAnswerForm({
     submissionRef.current = true;
     setSubmitting(true);
     setError("");
-    try {
-      if (onAnswer) await onAnswer(answers, "");
-      else await actions.onSend(buildAnswersMessage(questions, answers));
-      setDismissedId(dockId);
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Could not submit your answers. Try again.",
-      );
-    } finally {
-      submissionRef.current = false;
-      setSubmitting(false);
+    const send = actions.onSend;
+    const failure = await failureMessage(
+      () =>
+        onAnswer
+          ? onAnswer(answers, "")
+          : send(buildAnswersMessage(questions, answers)),
+      "Could not submit your answers. Try again.",
+    );
+    submissionRef.current = false;
+    setSubmitting(false);
+    if (failure !== null) {
+      setError(failure);
+      return;
     }
+    setDismissedId(dockId);
   }
 
   return (

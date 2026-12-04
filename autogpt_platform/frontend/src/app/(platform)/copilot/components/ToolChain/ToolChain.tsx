@@ -53,6 +53,7 @@ import {
   markSupersededSubSessionRows,
   toChainRow,
 } from "./helpers";
+import { failureMessage } from "../../helpers/failureMessage";
 import { SwapText } from "./SwapText";
 import { ToolResult } from "./ToolResult";
 import { duration, ease } from "@/components/styles/motion";
@@ -348,25 +349,22 @@ export function ToolChain({
       submissionRef.current = true;
       setSubmitting(true);
       setSubmitError("");
-      try {
+      const submit = taskAnswer.submit;
+      const failure = await failureMessage(async () => {
         const context = readyActions
           .filter((entry) => entry.id !== taskAnswer.id)
           .map((entry) => entry.buildMessage())
           .filter(Boolean)
           .join("\n\n");
-        await taskAnswer.submit(context);
+        await submit(context);
         readyActions.forEach((entry) => entry.onSent?.());
-      } catch (error) {
+      }, "Could not submit your answers. Try again.");
+      submissionRef.current = false;
+      setSubmitting(false);
+      if (failure !== null) {
         autoSentRef.current = alreadySent;
         setAutoSent(alreadySent);
-        setSubmitError(
-          error instanceof Error
-            ? error.message
-            : "Could not submit your answers. Try again.",
-        );
-      } finally {
-        submissionRef.current = false;
-        setSubmitting(false);
+        setSubmitError(failure);
       }
       return;
     }

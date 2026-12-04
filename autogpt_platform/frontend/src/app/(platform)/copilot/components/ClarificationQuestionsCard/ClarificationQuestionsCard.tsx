@@ -6,6 +6,7 @@ import { ClarificationQuestion } from "./ClarificationQuestion";
 import { Text } from "@/components/atoms/Text/Text";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { failureMessage } from "../../helpers/failureMessage";
 import {
   questionNeedsHumanAnswer,
   type ClarifyingQuestion,
@@ -103,22 +104,20 @@ export function ClarificationQuestionsCard({
       return;
     setIsSubmitting(true);
     setSubmitError("");
-    try {
-      await onSubmitAnswers(answers);
-      setIsSubmitted(true);
-      const storageKey = getStorageKey(sessionId);
-      try {
-        if (storageKey) localStorage.removeItem(storageKey);
-      } catch {}
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Could not submit answers. Please try again.",
-      );
-    } finally {
-      setIsSubmitting(false);
+    const failure = await failureMessage(
+      () => onSubmitAnswers(answers),
+      "Could not submit answers. Please try again.",
+    );
+    setIsSubmitting(false);
+    if (failure !== null) {
+      setSubmitError(failure);
+      return;
     }
+    setIsSubmitted(true);
+    const storageKey = getStorageKey(sessionId);
+    try {
+      if (storageKey) localStorage.removeItem(storageKey);
+    } catch {}
   }
 
   const allAnswered =
