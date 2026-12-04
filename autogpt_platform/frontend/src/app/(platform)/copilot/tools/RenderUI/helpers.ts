@@ -252,3 +252,17 @@ export function getNumericColumns(block: TableBlock) {
     block.rows.every((row) => NUMERIC_CELL.test((row[index] ?? "").trim())),
   );
 }
+
+/** Runs `run`, returning what it threw, or null when it succeeded. The React
+ *  Compiler can't compile a try/finally in a hook, so a hook clears its
+ *  in-flight flag after this returns instead of in a finally block. */
+export async function thrownBy(
+  run: () => unknown,
+): Promise<{ error: unknown } | null> {
+  try {
+    await run();
+    return null;
+  } catch (error) {
+    return { error };
+  }
+}

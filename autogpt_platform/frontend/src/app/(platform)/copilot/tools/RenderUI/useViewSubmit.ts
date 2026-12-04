@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { BuiltinActionType, type ActionEvent } from "@openuidev/react-lang";
 import { getActionFields } from "@/lib/openui/actions";
-import { buildUIFollowUp } from "./helpers";
+import { buildUIFollowUp, thrownBy } from "./helpers";
 
 export type ViewDeliver = (message: string) => void | Promise<void>;
 
@@ -23,20 +23,16 @@ export function useViewSubmit({ title, disabled, deliver }: Args) {
     setIsSending(true);
     setSent(false);
     setError(null);
-    try {
-      await deliver(buildUIFollowUp(message, title, fields));
-      setSent(true);
-    } catch (cause) {
-      setError(
-        cause instanceof Error &&
-          cause.message.startsWith("This submission exceeds")
-          ? cause.message
-          : "Your follow-up couldn't be sent. Your inputs are still here; try again.",
-      );
-    } finally {
-      sending.current = false;
-      setIsSending(false);
+    const failure = await thrownBy(() =>
+      deliver(buildUIFollowUp(message, title, fields)),
+    );
+    sending.current = false;
+    setIsSending(false);
+    if (failure) {
+      setError(followUpError(failure.error));
+      return;
     }
+    setSent(true);
   }
 
   function onAction(event: ActionEvent) {
@@ -48,4 +44,11 @@ export function useViewSubmit({ title, disabled, deliver }: Args) {
   }
 
   return { isSending, error, sent, send, onAction };
+}
+
+function followUpError(cause: unknown) {
+  return cause instanceof Error &&
+    cause.message.startsWith("This submission exceeds")
+    ? cause.message
+    : "Your follow-up couldn't be sent. Your inputs are still here; try again.";
 }

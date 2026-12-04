@@ -6,7 +6,7 @@ import { invalidateWorkspaceFileQueries } from "@/app/(platform)/artifacts/compo
 import { validateFileName } from "@/app/(platform)/artifacts/components/RenameFileDialog/helpers";
 import { ApiError } from "@/lib/autogpt-server-api/helpers";
 import { defaultViewFileName } from "@/lib/openui/file";
-import type { SavedFileRef } from "../../helpers";
+import { thrownBy, type SavedFileRef } from "../../helpers";
 import { useOpenUIScope } from "../../OpenUIScopeContext";
 import { openUIRequest } from "../../scope";
 
@@ -37,7 +37,7 @@ export function useSaveViewDialog(args: Args) {
     submitting.current = true;
     setIsPending(true);
     setError(null);
-    try {
+    const failure = await thrownBy(async () => {
       await args.beforeSave();
       const result = await mutateAsync({
         sessionId: args.sessionId,
@@ -53,16 +53,10 @@ export function useSaveViewDialog(args: Args) {
       });
       invalidateWorkspaceFileQueries(queryClient);
       args.onSaved({ id: result.data.file_id, name: result.data.file_name });
-    } catch (cause) {
-      setError(
-        cause instanceof ApiError && cause.status === 409
-          ? "A file with this name already exists. Choose another name."
-          : "The view couldn't be saved. Try again.",
-      );
-    } finally {
-      submitting.current = false;
-      setIsPending(false);
-    }
+    });
+    submitting.current = false;
+    setIsPending(false);
+    if (failure) setError(saveError(failure.error));
   }
 
   return {
@@ -73,4 +67,10 @@ export function useSaveViewDialog(args: Args) {
     isPending,
     handleSubmit,
   };
+}
+
+function saveError(cause: unknown) {
+  return cause instanceof ApiError && cause.status === 409
+    ? "A file with this name already exists. Choose another name."
+    : "The view couldn't be saved. Try again.";
 }
