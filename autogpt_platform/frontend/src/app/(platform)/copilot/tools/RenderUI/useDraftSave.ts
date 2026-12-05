@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { ApiError } from "@/lib/autogpt-server-api/helpers";
 import { readDraftCache, writeDraftCache } from "./draftCache";
 import type { DraftTarget } from "./draftTargets";
+import { thrownBy } from "./helpers";
 
 const MAX_DRAFT_BYTES = 240_000;
 
@@ -23,8 +24,12 @@ interface Failure {
 
 export function useDraftSave(args: Args) {
   const queryClient = useQueryClient();
+  // Timers and in-flight writes read the newest arguments through this;
+  // what the caller reads while rendering takes this render's `args`.
   const live = useRef(args);
-  live.current = args;
+  useLayoutEffect(() => {
+    live.current = args;
+  });
   const written = useRef({ epoch: -1, revision: 0, serialized: "" });
   const conflictEpoch = useRef(-1);
   const latest = useRef<Record<string, unknown> | null>(null);
@@ -53,12 +58,11 @@ export function useDraftSave(args: Args) {
     if (inFlight.current) return inFlight.current;
     const operation = writeLatest();
     inFlight.current = operation;
+    const clearOperation = () => {
+      if (inFlight.current === operation) inFlight.current = null;
+    };
     void operation.then(clearOperation, clearOperation);
     return operation;
-
-    function clearOperation() {
-      if (inFlight.current === operation) inFlight.current = null;
-    }
   }
 
   async function writeLatest() {
@@ -82,7 +86,7 @@ export function useDraftSave(args: Args) {
     busy.current = true;
     setSaving(true);
     setFailure(null);
-    try {
+    const thrown = await thrownBy(async () => {
       const revision = await target.write(state, saved.revision);
       written.current = { epoch, revision, serialized };
       const current = latest.current ?? state;
@@ -94,8 +98,12 @@ export function useDraftSave(args: Args) {
           dirty: JSON.stringify(current) !== serialized,
         });
       void queryClient.invalidateQueries({ queryKey: target.queryKey });
-    } catch (cause) {
-      const conflict = cause instanceof ApiError && cause.status === 409;
+    });
+    busy.current = false;
+    if (mounted.current) setSaving(false);
+    if (thrown) {
+      const conflict =
+        thrown.error instanceof ApiError && thrown.error.status === 409;
       if (conflict) conflictEpoch.current = epoch;
       if (mounted.current)
         setFailure({
@@ -106,9 +114,6 @@ export function useDraftSave(args: Args) {
             : "Draft sync failed. Your edits are still here. Retry before leaving this device.",
         });
       return false;
-    } finally {
-      busy.current = false;
-      if (mounted.current) setSaving(false);
     }
     if (
       mounted.current &&
@@ -143,7 +148,7 @@ export function useDraftSave(args: Args) {
     }
     do {
       if (!(await flush())) throw new Error("The draft has not synced.");
-    } while (hasUnsyncedEdits());
+    } while (unsyncedEdits(live.current));
     clearTimeout(timer.current);
   }
 
@@ -153,13 +158,18 @@ export function useDraftSave(args: Args) {
   }
 
   function syncedRevision() {
-    return savedFor(live.current.epoch).revision;
+    return written.current.epoch === args.epoch
+      ? written.current.revision
+      : args.baseRevision;
+  }
+
+  function hasUnsyncedEdits() {
+    return unsyncedEdits(args);
   }
 
   // Edits here that the server does not have yet: a pending or failed write,
   // or a draft restored from this browser's unsynced cache.
-  function hasUnsyncedEdits() {
-    const { target, source, epoch } = live.current;
+  function unsyncedEdits({ target, source, epoch }: Args) {
     if (busy.current) return true;
     if (latest.current)
       return JSON.stringify(latest.current) !== savedFor(epoch).serialized;

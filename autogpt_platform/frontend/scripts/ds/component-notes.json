@@ -96,6 +96,7 @@
   "organisms/FloatingReviewsPanel": "Use in the builder for a floating Reviews Pending button that opens a run's pending reviews. Not for an inline list (use PendingReviewsList).",
   "organisms/Message": "Use for one chat message: content, markdown response, actions and branch switching. Not for the scrolling thread (use Conversation).",
   "organisms/NeedsAttentionList": "Use for the self-fetching Needs your attention list of all pending reviews, with approve and decline. Not for one run's reviews (use PendingReviewsList).",
+  "organisms/OpenUI": "Use to render a view Otto generated with render_ui from its OpenUI source, keeping its form state and actions. Not for UI you write yourself (compose the design-system components).",
   "organisms/PendingReviewCard": "Use for one human-in-the-loop review's payload, editable when allowed, with an auto-approve toggle. Not for approve and reject (use PendingReviewsList).",
   "organisms/PendingReviewsList": "Use for a run's pending reviews grouped by node, with edit, approve and reject. Not for the builder popup (use FloatingReviewsPanel) or home (use NeedsAttentionList).",
   "organisms/ProActivation": "Use for the Pro or Max activation flow: ProActivationDialog and the summary, terms, status and timeline pieces it is built from.",
