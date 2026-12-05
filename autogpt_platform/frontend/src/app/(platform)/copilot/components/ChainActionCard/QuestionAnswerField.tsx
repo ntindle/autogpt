@@ -35,10 +35,14 @@ export function QuestionAnswerField({
   const options = question.options ?? [];
   const isCustom = value.trim().length > 0 && !options.includes(value.trim());
   const [typing, setTyping] = useState(() => options.length > 0 && isCustom);
+  // A custom answer restored after the field mounted (a saved draft) opens
+  // the textarea too. Picking an option closes it at once, before the picked
+  // answer comes back as `value`, so the custom answer it closed on is kept.
+  const [closedOn, setClosedOn] = useState<string | null>(null);
+  const showTextInput = typing || (isCustom && value !== closedOn);
   // Focus follows an explicit toggle. A pre-filled custom answer opens the
   // textarea too, but must not steal focus when the card first renders —
   // that is what the pager's autoFocus is for.
-  const showTextInput = typing || isCustom;
   const [toggled, setToggled] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -74,6 +78,7 @@ export function QuestionAnswerField({
   // rather than echoing the option's text back as if the user had written it.
   function handleOptionChange(option: string) {
     setTyping(false);
+    setClosedOn(value);
     onChange(option);
   }
 

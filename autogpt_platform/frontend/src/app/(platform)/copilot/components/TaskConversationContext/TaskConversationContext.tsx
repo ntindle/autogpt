@@ -21,13 +21,13 @@ export function TaskConversationContext({ sessionId }: Props) {
   });
   if (query.isLoading)
     return (
-      <p role="status" className="px-5 py-3 text-sm text-muted-foreground">
+      <p role="status" className="text-sm px-5 py-3 text-muted-foreground">
         Loading task context…
       </p>
     );
   if (!query.data)
     return (
-      <p className="px-5 py-3 text-sm text-muted-foreground">
+      <p className="text-sm px-5 py-3 text-muted-foreground">
         Could not load task context.{" "}
         <Link className="underline" href="/tasks">
           Return to Tasks
@@ -48,18 +48,18 @@ export function TaskConversationContext({ sessionId }: Props) {
                 .filter(Boolean)
                 .join(" / ") || "Linked task"}
             </p>
-            <h2 className="mt-1 break-words text-sm font-semibold">
+            <h2 className="text-sm mt-1 font-semibold break-words">
               {task.title}
             </h2>
           </div>
           <Link
             href="/tasks"
-            className="shrink-0 rounded-md border border-border px-2 py-1 text-xs hover:bg-muted"
+            className="text-xs shrink-0 rounded-md border border-border px-2 py-1 hover:bg-muted"
           >
             Back to Tasks
           </Link>
         </div>
-        <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="text-xs mt-2 flex items-center gap-2 text-muted-foreground">
           <TaskIdentity assignee={task.assignee} />
           <span>
             {task.assignee?.name ?? "Unassigned"} ·{" "}
@@ -71,12 +71,12 @@ export function TaskConversationContext({ sessionId }: Props) {
           </span>
         </div>
         {task.description ? (
-          <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-sm text-muted-foreground">
+          <p className="text-sm mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-muted-foreground">
             {task.description}
           </p>
         ) : null}
         {children.length || task.result || task.question ? (
-          <details className="mt-2 text-xs">
+          <details className="text-xs mt-2">
             <summary className="cursor-pointer text-muted-foreground">
               {children.length
                 ? `${children.length} steps`
