@@ -54,7 +54,7 @@ async def manage_existing_task(
             if kind not in ("human", "auto", "expert", "unassigned"):
                 raise TaskConflict("Choose human, auto, expert, or unassigned")
             if kind == "expert" and not arguments.get("assignee_id"):
-                raise TaskConflict("Use list_team to choose an existing Expert ID")
+                raise TaskConflict("Use tool:list_team to choose an existing Expert ID")
             fields["assignee"] = (
                 None
                 if kind == "unassigned"
