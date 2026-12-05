@@ -40,8 +40,40 @@ async def test_two_concurrent_transfers_by_one_owner_leave_one_owner(
         return_exceptions=True,
     )
 
-    assert sorted(type(r).__name__ for r in results) == ["NoneType", "ValueError"]
+    # The second finds its caller no longer the owner, so not allowed to give
+    # the organization away.
+    assert sorted(type(r).__name__ for r in results) == [
+        "NoneType",
+        "NotAuthorizedError",
+    ]
     assert await _owners(org.id) in ([first], [second])
+
+
+@pytest.mark.asyncio(loop_scope="session")
+@pytest.mark.parametrize(
+    "new_owner_sorts_first", [True, False], ids=["new-first", "old-first"]
+)
+async def test_a_transfer_leaves_one_owner_whatever_order_the_rows_are_read_in(
+    server: SpinTestServer, users: list[str], new_owner_sorts_first: bool
+):
+    """The one-owner index is checked row by row, so a swap that reached the
+    new owner's row before the old owner's broke it. The owner's row is
+    touched so it is stored after the member's, and the ids are ordered both
+    ways, so a scan in either storage or id order meets the new owner first."""
+    low, high = sorted(str(uuid.uuid4()) for _ in range(2))
+    member_id, owner_id = (low, high) if new_owner_sorts_first else (high, low)
+    owner = await _user(users, owner_id)
+    member = await _user(users, member_id)
+    org = await _create_org(owner)
+    await orgs_db.add_org_member(org.id, member)
+    await prisma.models.OrgMember.prisma().update(
+        where={"orgId_userId": {"orgId": org.id, "userId": owner}},
+        data={"isAdmin": True},
+    )
+
+    await orgs_db.transfer_ownership(org.id, owner, member)
+
+    assert await _owners(org.id) == [member]
 
 
 @pytest.mark.asyncio(loop_scope="session")
@@ -58,9 +90,11 @@ async def test_a_transfer_to_a_non_member_keeps_the_owner(
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_a_member_who_belongs_to_no_other_org_is_removed(
+async def test_a_member_who_belongs_to_no_other_org_is_kept(
     server: SpinTestServer, users: list[str]
 ):
+    """Removing them would leave them in no organization at all, so the
+    removal is refused and they stay a member."""
     owner = await _user(users)
     org = await _create_org(owner)
     member = await _user_without_an_org(users)
@@ -68,11 +102,12 @@ async def test_a_member_who_belongs_to_no_other_org_is_removed(
 
     response = await _as_owner(owner, org.id).delete(f"/orgs/{org.id}/members/{member}")
 
-    assert response.status_code == 204, response.text
-    assert not await prisma.models.OrgMember.prisma().find_many(
-        where={"orgId": org.id, "userId": member}
+    assert response.status_code == 400, response.text
+    assert "would be locked out" in response.json()["detail"]
+    assert await prisma.models.OrgMember.prisma().find_many(
+        where={"orgId": org.id, "userId": member, "status": "ACTIVE"}
     )
-    assert not await prisma.models.TeamMember.prisma().find_many(
+    assert await prisma.models.TeamMember.prisma().find_many(
         where={"userId": member, "Team": {"orgId": org.id}}
     )
 
@@ -99,66 +134,66 @@ async def test_a_removal_that_fails_part_way_keeps_the_membership(
 
 
 @pytest.mark.parametrize(
-    "change_meanwhile, refusal, member_stays",
+    "change_meanwhile",
     [
         pytest.param(
             lambda org, owner, member: orgs_db.transfer_ownership(org, owner, member),
-            ValueError,
-            True,
             id="made-owner",
         ),
         pytest.param(
             lambda org, owner, member: orgs_db.remove_org_member(
                 org, member, requesting_user_id=owner
             ),
-            NotFoundError,
-            False,
             id="removed",
         ),
     ],
 )
 @pytest.mark.asyncio(loop_scope="session")
-async def test_a_removal_says_what_happened_to_the_member_meanwhile(
+async def test_a_change_to_the_member_meanwhile_waits_for_the_removal_and_is_refused(
     server: SpinTestServer,
     users: list[str],
     monkeypatch: pytest.MonkeyPatch,
     change_meanwhile: Callable[[str, str, str], Awaitable[None]],
-    refusal: type[Exception],
-    member_stays: bool,
 ):
+    """The removal locks the organization before it reads the member, so
+    making them its owner, or removing them, while it runs waits for it and
+    then finds them gone. The removal completes and the owner stays."""
     owner, member = await _user(users), await _user(users)
     org = await _create_org(owner)
     await orgs_db.add_org_member(org.id, member)
-    _after_the_first_read_of(
+    started = _start_after_the_first_read_of(
         monkeypatch, member, lambda: change_meanwhile(org.id, owner, member)
     )
 
-    with pytest.raises(refusal) as raised:
-        await orgs_db.remove_org_member(org.id, member, requesting_user_id=owner)
+    await orgs_db.remove_org_member(org.id, member, requesting_user_id=owner)
 
-    assert type(raised.value) is refusal  # NotFoundError is a ValueError too
-    assert await _owners(org.id) == ([member] if member_stays else [owner])
-    teams = await prisma.models.TeamMember.prisma().find_many(
+    [change] = started
+    with pytest.raises(NotFoundError):
+        # hang-cap: the change runs as soon as the removal lets go of the lock.
+        await asyncio.wait_for(change, timeout=60)
+    assert await _owners(org.id) == [owner]
+    assert not await prisma.models.TeamMember.prisma().find_many(
         where={"userId": member, "Team": {"orgId": org.id}}
     )
-    assert bool(teams) == member_stays
 
 
-def _after_the_first_read_of(
+def _start_after_the_first_read_of(
     monkeypatch: pytest.MonkeyPatch, user_id: str, act: Callable[[], Awaitable[None]]
-) -> None:
-    """Run *act* once, right after the first read of *user_id*'s membership row."""
+) -> list[asyncio.Future[None]]:
+    """Start *act* in a task of its own, once, right after the first read of
+    *user_id*'s membership row; the list it returns holds that task."""
     real = prisma.actions.OrgMemberActions.find_unique
-    pending = [act]
+    started: list[asyncio.Future[None]] = []
 
     async def find_unique(self, *args, **kwargs):
         result = await real(self, *args, **kwargs)
         key = (kwargs.get("where") or {}).get("orgId_userId", {})
-        if pending and key.get("userId") == user_id:
-            await pending.pop()()
+        if not started and key.get("userId") == user_id:
+            started.append(asyncio.ensure_future(act()))
         return result
 
     monkeypatch.setattr(prisma.actions.OrgMemberActions, "find_unique", find_unique)
+    return started
 
 
 def _meet_the_other_call_at_the_owner_row(
@@ -166,15 +201,16 @@ def _meet_the_other_call_at_the_owner_row(
 ) -> None:
     """Each call waits for the other once it has read or written the owner's row,
     so both get past the owner check together unless the database serializes
-    them. Only a write may wait in vain, because the database holds the second
-    write until the first commits; reads that miss each other fail the test."""
+    them. A transfer locks the organization before it reads the owner, so the
+    database holds the second call there and the first waits for it in vain;
+    one that read before locking would meet the other call here and race."""
     barrier = asyncio.Barrier(2)
     actions = prisma.actions.OrgMemberActions
 
-    for name, may_wait_in_vain in (("find_unique", False), ("update_many", True)):
+    for name in ("find_unique", "update_many"):
         real = getattr(actions, name)
 
-        async def call(self, *args, _real=real, _lenient=may_wait_in_vain, **kwargs):
+        async def call(self, *args, _real=real, **kwargs):
             result = await _real(self, *args, **kwargs)
             where = kwargs.get("where") or {}
             if owner_id in (
@@ -185,8 +221,7 @@ def _meet_the_other_call_at_the_owner_row(
                     # hang-cap: correct code holds the other call, so this runs out.
                     await asyncio.wait_for(barrier.wait(), timeout=2)
                 except (TimeoutError, asyncio.BrokenBarrierError):
-                    if not _lenient:
-                        raise
+                    pass
             return result
 
         monkeypatch.setattr(actions, name, call)
@@ -223,10 +258,10 @@ async def users() -> AsyncIterator[list[str]]:
         await prisma.models.User.prisma().delete_many(where={"id": {"in": made}})
 
 
-async def _user(users: list[str]) -> str:
+async def _user(users: list[str], user_id: str | None = None) -> str:
     user = await get_or_create_user(
         {
-            "sub": str(uuid.uuid4()),
+            "sub": user_id or str(uuid.uuid4()),
             "email": f"org-membership-{uuid.uuid4().hex[:8]}@example.com",
             "name": "Org Membership",
         }

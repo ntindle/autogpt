@@ -944,14 +944,13 @@ def _workspace_resource_where(org_id: str, user_id: str, team_id: str | None) ->
 async def assert_no_owned_resources(
     client: Prisma, org_id: str, user_id: str, team_id: str | None = None
 ) -> None:
+    """Refuse removing a member who still owns what needs a new owner.
+
+    API keys aren't counted: a key goes with the membership it was made in,
+    and each removal revokes the member's keys for the organization or the
+    team it ends.
+    """
     where = _resource_where(org_id, user_id, team_id)
-    api_key_where = {**where, "status": "ACTIVE"}
-    if team_id is not None:
-        api_key_where.pop("teamId")
-        api_key_where["OR"] = [
-            {"teamId": team_id},
-            {"teamIdRestriction": team_id},
-        ]
     expert_where = {
         "organizationId": org_id,
         "ownerUserId": user_id,
@@ -965,7 +964,6 @@ async def assert_no_owned_resources(
         await client.libraryagent.count(where={**where, "isDeleted": False}),
         await client.libraryfolder.count(where={**where, "isDeleted": False}),
         await client.agentpreset.count(where={**where, "isDeleted": False}),
-        await client.apikey.count(where=api_key_where),
         await client.integrationwebhook.count(where=where),
         await client.chatsession.count(where=where),
         await client.agentgraphexecution.count(
@@ -1180,20 +1178,27 @@ async def transfer_ownership(
         if new is None or new.status != "ACTIVE":
             raise NotFoundError(f"User {new_owner_id} is not a member of org {org_id}")
 
+        # Two statements, the old owner's first: the one-owner index is checked
+        # row by row, so a single UPDATE that swaps both rows fails whenever the
+        # database happens to reach the new owner's row first.
         await execute_raw_with_schema(
             """
             UPDATE {schema_prefix}"OrgMember"
-            SET "isOwner" = ("userId" = $1),
-                "isAdmin" = CASE
-                    WHEN "userId" = $1 THEN true
-                    ELSE "isAdmin"
-                END,
-                "updatedAt" = NOW()
-            WHERE "orgId" = $2
-              AND ("isOwner" = true OR "userId" = $1)
+            SET "isOwner" = false, "updatedAt" = NOW()
+            WHERE "orgId" = $1 AND "isOwner" = true AND "userId" <> $2
             """,
-            new_owner_id,
             org_id,
+            new_owner_id,
+            client=tx,
+        )
+        await execute_raw_with_schema(
+            """
+            UPDATE {schema_prefix}"OrgMember"
+            SET "isOwner" = true, "isAdmin" = true, "updatedAt" = NOW()
+            WHERE "orgId" = $1 AND "userId" = $2
+            """,
+            org_id,
+            new_owner_id,
             client=tx,
         )
 

@@ -484,12 +484,7 @@ describe("customMutator — team scoping headers", () => {
     });
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        headers: new Headers({ "content-type": "application/json" }),
-        json: () => Promise.resolve({}),
-      }),
+      vi.fn(async () => jsonResponse({})),
     );
   });
 
