@@ -112,6 +112,7 @@ EXTERNAL_USE_EXCLUSIONS: dict[str, str] = {
     "handoff_to_expert": "hands off between experts within a chat session",
     "delegate_to_expert": "no API-key permission for expert teams yet",
     "list_team": "no API-key permission for expert teams yet",
+    "manage_tasks": "no API-key permission for workspace tasks yet",
     "list_expert_chats": "no API-key permission for expert teams yet",
     "read_expert_chat": "no API-key permission for expert teams yet",
     "install_expert_workflow": "no API-key permission for expert teams yet",
