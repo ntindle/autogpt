@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import autogpt_libs.auth as auth
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Security
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Security
 
 from backend.api.features.tasks.context import task_context
 from backend.api.features.tasks.decomposition import (
@@ -36,6 +36,7 @@ from backend.api.features.tasks.schedules import (
 from backend.api.features.tasks.service import execute_task_command, task_assignees
 from backend.copilot.model import get_chat_session_metadata
 from backend.data.db_accessors import tasks_db
+from backend.data.entitlement import enforce_payment_paywall
 from backend.data.tenancy import has_live_resource_access
 from backend.util.exceptions import NotFoundError
 
@@ -62,7 +63,12 @@ async def list_tasks(
     )
 
 
-@router.post("", operation_id="create_workspace_task", status_code=201)
+@router.post(
+    "",
+    operation_id="create_workspace_task",
+    status_code=201,
+    dependencies=[Depends(enforce_payment_paywall)],
+)
 async def create_task(
     request: TaskCreate,
     user_id: UserID,
@@ -120,7 +126,11 @@ async def get_schedules(user_id: UserID, ctx: Context) -> list[TaskScheduleInfo]
     return await list_task_schedules(user_id, organization_id=ctx.org_id)
 
 
-@router.post("/{task_id}/schedule", operation_id="schedule_workspace_task")
+@router.post(
+    "/{task_id}/schedule",
+    operation_id="schedule_workspace_task",
+    dependencies=[Depends(enforce_payment_paywall)],
+)
 async def create_task_schedule(
     task_id: str, request: TaskScheduleRequest, user_id: UserID, ctx: Context
 ) -> WorkspaceTask:
@@ -142,7 +152,11 @@ async def pause_task_schedule(
     return {"paused": True}
 
 
-@router.post("/schedules/{schedule_id}/resume", operation_id="resume_task_schedule")
+@router.post(
+    "/schedules/{schedule_id}/resume",
+    operation_id="resume_task_schedule",
+    dependencies=[Depends(enforce_payment_paywall)],
+)
 async def resume_task_schedule(
     schedule_id: str, user_id: UserID, ctx: Context
 ) -> dict[str, bool]:
@@ -150,7 +164,11 @@ async def resume_task_schedule(
     return {"paused": False}
 
 
-@router.post("/{task_id}/suggest", operation_id="suggest_workspace_task_owner")
+@router.post(
+    "/{task_id}/suggest",
+    operation_id="suggest_workspace_task_owner",
+    dependencies=[Depends(enforce_payment_paywall)],
+)
 async def suggest_owner(
     task_id: str, user_id: UserID, background_tasks: BackgroundTasks, ctx: Context
 ) -> WorkspaceTask:
@@ -172,7 +190,11 @@ async def suggest_owner(
         raise HTTPException(404, str(exc)) from exc
 
 
-@router.post("/{task_id}/breakdown", operation_id="preview_workspace_task_breakdown")
+@router.post(
+    "/{task_id}/breakdown",
+    operation_id="preview_workspace_task_breakdown",
+    dependencies=[Depends(enforce_payment_paywall)],
+)
 async def preview_breakdown(
     task_id: str,
     request: TaskBreakdownRequest,
@@ -193,7 +215,9 @@ async def preview_breakdown(
 
 
 @router.post(
-    "/{task_id}/breakdown/accept", operation_id="accept_workspace_task_breakdown"
+    "/{task_id}/breakdown/accept",
+    operation_id="accept_workspace_task_breakdown",
+    dependencies=[Depends(enforce_payment_paywall)],
 )
 async def accept_breakdown(
     task_id: str, request: TaskBreakdownAccept, user_id: UserID, ctx: Context

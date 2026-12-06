@@ -32,6 +32,10 @@ CHECKED_IN_HANDLER = {
     "GET /api/integrations/codex/credentials/{credential_id}/account",
     "GET /api/integrations/codex/credentials/{credential_id}/rate-limits",
     "GET /api/search/global",
+    # A task command that starts work admits the turn it sends on the task
+    # chat's model route, like a chat message (tasks/service.py ``_admit``);
+    # the others only reorganise the board.
+    "POST /api/tasks/{task_id}/commands",
 }
 
 OPEN_WHILE_PAYWALLED = {
@@ -211,6 +215,7 @@ OPEN_WHILE_PAYWALLED = {
     "GET /api/chat/sessions/{session_id}/share/state",
     "GET /api/chat/sessions/{session_id}/shared-copies/preview",
     "GET /api/chat/sessions/{session_id}/stream",
+    "GET /api/chat/sessions/{session_id}/ui-drafts/{view_id}",
     "GET /api/chat/suggested-prompts",
     "GET /api/chat/transports",
     "GET /api/chat/usage",
@@ -280,8 +285,15 @@ OPEN_WHILE_PAYWALLED = {
     "GET /api/store/submissions/media/{owner_user_id}/{media_type}/{filename}",
     "GET /api/store/media/orgs/{organization_id}/{media_type}/{filename}",
     "GET /api/store/media/orgs/{organization_id}/teams/{team_id}/{media_type}/{filename}",
+    # Listing tasks also asks the planner to look at them again; the planner
+    # checks the plan itself before it calls a model (planning_refresh.py).
+    "GET /api/tasks",
+    "GET /api/tasks/conversation/{session_id}",
+    "GET /api/tasks/conversation/{session_id}/scope",
+    "GET /api/tasks/schedules",
     "GET /api/workspace/files",
     "GET /api/workspace/files/{file_id}/download",
+    "GET /api/workspace/files/{file_id}/view-state",
     "GET /api/workspace/folders",
     "GET /api/workspace/storage/usage",
     # Stopping, deleting or revoking.
@@ -311,6 +323,7 @@ OPEN_WHILE_PAYWALLED = {
     "POST /api/skill-learning/sources/{source_kind}/{source_ref}/exclude",
     "DELETE /api/skills/{name}",
     "DELETE /api/store/submissions/{submission_id}",
+    "POST /api/tasks/schedules/{schedule_id}/pause",
     "DELETE /api/workspace/files/{file_id}",
     "DELETE /api/workspace/folders/{folder_id}",
     # Organising what the account already has: names, places, settings.
@@ -324,6 +337,10 @@ OPEN_WHILE_PAYWALLED = {
     "PATCH /api/chat/sessions/{session_id}/pinned",
     "POST /api/chat/sessions/{session_id}/share",
     "PATCH /api/chat/sessions/{session_id}/title",
+    # Edits to a view Otto already made, in its chat or in the file it was
+    # saved to; nothing runs. Saving a view as a new file checks the paywall.
+    "PUT /api/chat/sessions/{session_id}/ui-drafts/{view_id}",
+    "PUT /api/workspace/files/{file_id}/view-state",
     "POST /api/copilot/sessions/{session_id}/executor/consent",
     "POST /api/experts/pods",
     "PATCH /api/experts/{expert_id}/avatar",
@@ -409,6 +426,7 @@ CLOSED_SAMPLES = [
     "POST /api/chat/sessions/s-1/at-reset",
     "POST /api/chat/sessions/s-1/desktop",
     "POST /api/chat/sessions/s-1/shared-copies",
+    "POST /api/chat/sessions/s-1/ui-drafts/v-1/save",
     "POST /api/copilot/executors/m-1/directories",
     "POST /api/experts/avatars/generations",
     "POST /api/experts/raise",
@@ -427,6 +445,7 @@ CLOSED_SAMPLES = [
     "POST /api/skills",
     "POST /api/store/skills/submissions",
     "POST /api/store/submissions/media",
+    "POST /api/tasks",
     "POST /api/workspace/files/upload",
     "GET /api/workspace/files/f-1/preview",
 ]

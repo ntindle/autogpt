@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from autogpt_libs import auth
-from fastapi import APIRouter, Path, Query, Security
+from fastapi import APIRouter, Depends, Path, Query, Security
 
 from backend.api.features.chat.routes import (
     _validate_and_get_session,
@@ -18,6 +18,7 @@ from backend.copilot.ui_view_files import (
     UIDraftSaveRequest,
     save_draft_as_file,
 )
+from backend.data.entitlement import enforce_payment_paywall
 
 router = APIRouter(tags=["chat"], dependencies=[Security(auth.requires_user)])
 ViewID = Annotated[str, Path(pattern=r"^[a-zA-Z][a-zA-Z0-9_-]{0,79}$")]
@@ -51,6 +52,7 @@ async def save_ui_draft(
 
 @router.post(
     "/sessions/{session_id}/ui-drafts/{view_id}/save",
+    dependencies=[Depends(enforce_payment_paywall)],
     responses={
         404: {"description": "View not found"},
         409: {"description": "A file with this name already exists"},
