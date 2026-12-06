@@ -5,7 +5,8 @@ workflows at its home and in a team with the teammate, which the owner and
 the teammate can open; one granted to another team from a team only they are
 in; one nobody else can open, listed in the marketplace; and library entries,
 a preset and a run of the first, a folder, a chat and a place in the owner's
-chat, an expert, a workspace file and a stored credential of their own.
+chat, an expert, a task, a workspace file and a stored credential of their
+own.
 Removing them gives the first three to the owner and the teammate, with their
 listing and the member's library entry for them, deletes everything else they
 had there, and leaves what they have in their personal organization and what
@@ -18,6 +19,7 @@ import prisma.enums
 import prisma.models
 import prisma.types
 import pytest
+from prisma import Json
 
 from backend.api.features.orgs import db as orgs_db
 from backend.api.features.orgs import member_removal
@@ -66,6 +68,7 @@ async def test_removing_a_member_hands_over_what_others_use_and_deletes_the_rest
             "teamId": personal_team,
         }
     )
+    personal_task = await _task(member, personal_org)
 
     await member_removal.remove_org_member(org.id, member, requesting_user_id=owner)
 
@@ -119,6 +122,7 @@ async def test_removing_a_member_hands_over_what_others_use_and_deletes_the_rest
     for model, row_id in (
         (prisma.models.AgentGraph, personal_graph.id),
         (prisma.models.ChatSession, personal_chat.id),
+        (prisma.models.WorkspaceTask, personal_task.id),
         (prisma.models.AgentGraph, owners_graph.id),
     ):
         assert await model.prisma().count(where={"id": row_id})
@@ -201,6 +205,7 @@ async def _everything_else(
             "createdByUserId": member,
         }
     )
+    task = await _task(member, organization_id)
     return {
         "preset": (prisma.models.AgentPreset, preset.id),
         "run": (prisma.models.AgentGraphExecution, run.id),
@@ -209,6 +214,7 @@ async def _everything_else(
         "expert": (prisma.models.Expert, expert.id),
         "workspace file": (prisma.models.UserWorkspaceFile, file.id),
         "stored credential": (prisma.models.IntegrationCredential, credential.id),
+        "task": (prisma.models.WorkspaceTask, task.id),
     }
 
 
@@ -269,6 +275,17 @@ async def _library_entry(
             "agentGraphVersion": graph.version,
             "isCreatedByUser": created,
             "organizationId": organization_id,
+        }
+    )
+
+
+async def _task(user_id: str, organization_id: str) -> prisma.models.WorkspaceTask:
+    return await prisma.models.WorkspaceTask.prisma().create(
+        data={
+            "userId": user_id,
+            "payload": Json(
+                {"title": "Removal task", "organization_id": organization_id}
+            ),
         }
     )
 

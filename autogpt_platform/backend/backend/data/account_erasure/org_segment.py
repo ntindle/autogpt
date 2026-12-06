@@ -86,6 +86,13 @@ _ROWS: list[tuple[str, str, str]] = [
         f'"userId" = $1 AND "sessionId" IN {_CHATS_IN_ORG}',
     ),
     ("chats", "ChatSession", _IN_ORG),
+    # Their tasks there, whose organization is in the task's payload; their
+    # chat views go with their chats and files.
+    (
+        "tasks",
+        "WorkspaceTask",
+        '"userId" = $1 AND "payload"->>\'organization_id\' = $2',
+    ),
     (
         "credentials",
         "IntegrationCredential",
