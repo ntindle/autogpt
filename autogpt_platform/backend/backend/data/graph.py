@@ -2944,6 +2944,10 @@ async def is_graph_published_in_marketplace(graph_id: str, graph_version: int) -
 
     Returns:
         True if the graph is published and approved in the marketplace, False otherwise
+
+    A listing's sub-workflows count, as upstream: approval publishes each with
+    `isAvailable` False, so they aren't listed on their own but its installers'
+    runs can start them.
     """
     marketplace_listing = await StoreListingVersion.prisma().find_first(
         where={
@@ -2951,7 +2955,6 @@ async def is_graph_published_in_marketplace(graph_id: str, graph_version: int) -
             "agentGraphVersion": graph_version,
             "submissionStatus": SubmissionStatus.APPROVED,
             "isDeleted": False,
-            "isAvailable": True,
             "StoreListing": {"is": {"isDeleted": False}},
         }
     )
@@ -3038,9 +3041,18 @@ async def copy_graph(
     Copies a graph to a (possibly different) team within an org.
 
     Unlike fork_graph, copy_graph preserves the original graph name
-    and accepts a target_team_id for cross-team copying.
+    and accepts a target_team_id for cross-team copying. The source is read
+    in the org and team it is copied from, where the user can see it (their
+    own, or a listing in their library there).
     """
-    graph = await get_graph(graph_id, graph_version, user_id=user_id, for_export=True)
+    graph = await get_graph(
+        graph_id,
+        graph_version,
+        user_id=user_id,
+        organization_id=organization_id,
+        team_id=team_id,
+        for_export=True,
+    )
     if not graph:
         raise ValueError(f"Graph {graph_id} v{graph_version} not found")
 
@@ -3514,4 +3526,42 @@ async def hand_over_graphs(
     with this (`account_erasure/shared_agents.py`)."""
     return await execute_raw_with_schema(
         _HAND_OVER_GRAPHS, to_user_id, from_user_id, graph_ids, client=tx
+    )
+
+
+# $1 = who takes them, $2 = who has them, $3 = the graphs, $4 = their org,
+# $5 = their team or NULL, $6 = whether they leave that team for the org's home.
+_HAND_OVER_GRAPHS_IN_ORG = """
+    UPDATE {schema_prefix}"AgentGraph"
+       SET "userId" = $1,
+           "teamId" = CASE WHEN $6::boolean THEN NULL ELSE "teamId" END
+     WHERE "userId" = $2 AND "id" = ANY($3::text[])
+       AND "organizationId" = $4 AND "teamId" IS NOT DISTINCT FROM $5::text
+"""
+
+
+async def hand_over_graphs_in_org(
+    graph_ids: list[str],
+    *,
+    from_user_id: str,
+    to_user_id: str,
+    organization_id: str,
+    team_id: str | None,
+    to_org_home: bool,
+    tx: Prisma,
+) -> int:
+    """Give every version of these graphs in one org and team to someone
+    there, in the caller's transaction; with *to_org_home*, they move to the
+    org's home. Only rows `from_user_id` still owns move. Erasing an account
+    and removing a member hand the agents others in an org use to someone
+    there with this (`account_erasure/shared_agents.py`)."""
+    return await execute_raw_with_schema(
+        _HAND_OVER_GRAPHS_IN_ORG,
+        to_user_id,
+        from_user_id,
+        graph_ids,
+        organization_id,
+        team_id,
+        to_org_home,
+        client=tx,
     )

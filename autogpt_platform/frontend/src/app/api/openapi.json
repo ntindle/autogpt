@@ -11042,7 +11042,7 @@
       "delete": {
         "tags": ["v1"],
         "summary": "Disable Execution Sharing",
-        "description": "Disable sharing for a graph execution.",
+        "description": "Disable sharing for a graph execution.\n\nOpen to the run's owner whatever their role, as upstream: it only takes\nexposure away. They must still be a member of the run's org.",
         "operationId": "deleteV1DisableExecutionSharing",
         "security": [{ "HTTPBearerJWT": [] }],
         "parameters": [
@@ -20279,94 +20279,6 @@
             "in": "path",
             "required": true,
             "schema": { "type": "string", "title": "Store Listing Version Id" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": { "application/json": { "schema": {} } }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/store/media/orgs/{organization_id}/teams/{team_id}/{media_type}/{filename}": {
-      "get": {
-        "tags": ["v2", "store", "public"],
-        "summary": "Get local workspace marketplace media",
-        "operationId": "getV2Get local workspace marketplace media",
-        "parameters": [
-          {
-            "name": "organization_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "title": "Organization Id" }
-          },
-          {
-            "name": "team_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "title": "Team Id" }
-          },
-          {
-            "name": "media_type",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "title": "Media Type" }
-          },
-          {
-            "name": "filename",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "title": "Filename" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": { "application/json": { "schema": {} } }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/store/media/orgs/{organization_id}/{media_type}/{filename}": {
-      "get": {
-        "tags": ["v2", "store", "public"],
-        "summary": "Get local organization marketplace media",
-        "operationId": "getV2Get local organization marketplace media",
-        "parameters": [
-          {
-            "name": "organization_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "title": "Organization Id" }
-          },
-          {
-            "name": "media_type",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "title": "Media Type" }
-          },
-          {
-            "name": "filename",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "title": "Filename" }
           }
         ],
         "responses": {
