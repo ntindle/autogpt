@@ -1,10 +1,10 @@
-// No native imports, so tests can load this without a phone.
+import { APP_SCHEME } from "@/lib/env";
 
 const AUTHORITY = "https://login.microsoftonline.com/common/oauth2/v2.0";
 export const MICROSOFT_TOKEN_URL = `${AUTHORITY}/token`;
 // Registered as a "Mobile and desktop" address on the app's own Microsoft
 // client, a public one, so the app swaps the code with no secret.
-export const MICROSOFT_REDIRECT_URI = "autogpt-app://auth/microsoft";
+export const MICROSOFT_REDIRECT_URI = `${APP_SCHEME}://auth/microsoft`;
 // Who the person is, nothing more: the web connects Microsoft 365.
 const SCOPE = "openid profile email";
 
@@ -82,7 +82,10 @@ export function base64URL(base64: string) {
 
 function formBody(fields: Record<string, string>) {
   return Object.entries(fields)
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .map(
+      ([key, value]) =>
+        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
+    )
     .join("&");
 }
 

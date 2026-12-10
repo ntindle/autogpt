@@ -8,6 +8,12 @@ import {
 } from "../microsoftHelpers";
 
 describe("microsoftAuthorizeURL", () => {
+  it("returns to the personal app and refuses the work app callback", () => {
+    expect(MICROSOFT_REDIRECT_URI).toBe("ntindle-autogpt://auth/microsoft");
+    expect(
+      parseMicrosoftReturn("autogpt-app://auth/microsoft?state=s&code=c", "s"),
+    ).toBeNull();
+  });
   it("asks for a code with PKCE, the nonce's hash and an account choice", () => {
     const url = new URL(
       microsoftAuthorizeURL({
@@ -70,9 +76,9 @@ describe("parseMicrosoftReturn", () => {
   });
 
   it("reads a declined consent as cancelled and any other error as a failure", () => {
-    expect(parseMicrosoftReturn(back("error=access_denied&state=s1"), "s1")).toBe(
-      "cancelled",
-    );
+    expect(
+      parseMicrosoftReturn(back("error=access_denied&state=s1"), "s1"),
+    ).toBe("cancelled");
     expect(
       parseMicrosoftReturn(back("error=invalid_request&state=s1"), "s1"),
     ).toBeNull();
@@ -80,7 +86,10 @@ describe("parseMicrosoftReturn", () => {
 
   it("ignores any other address", () => {
     expect(
-      parseMicrosoftReturn("autogpt-app://integrations/oauth?code=a&state=s1", "s1"),
+      parseMicrosoftReturn(
+        "autogpt-app://integrations/oauth?code=a&state=s1",
+        "s1",
+      ),
     ).toBeNull();
     expect(
       parseMicrosoftReturn(`${MICROSOFT_REDIRECT_URI}-x?code=a&state=s1`, "s1"),

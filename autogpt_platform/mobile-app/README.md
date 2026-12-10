@@ -84,7 +84,7 @@ Apple's or Google's own sheet, or Microsoft's sign-in page in the browser sheet,
 
 - **Apple** shows on iOS only. The auth service needs `AUTH_APPLE_APP_BUNDLE_IDENTIFIER=co.agpt.autogpt.app`, and the App ID needs Sign in with Apple turned on (EAS turns it on when it manages the build's credentials).
 - **Google** asks Google for a token issued to the web app's own client (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, the auth service's `AUTH_GOOGLE_CLIENT_ID`), so the auth service checks it as it checks the web's. In that client's Google Cloud project, add an iOS client for `co.agpt.autogpt.app` (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`; the build registers its reversed ID, see `app.config.ts`) and an Android client for the package with each signing key's SHA-1 (the EAS keys and the Play app-signing key). Without the web client the app shows no Google button, and on iOS it also needs the iOS client.
-- **Microsoft** opens Microsoft's page in the browser sheet and swaps the code it gets for a token itself (PKCE, no secret), using an app registration of its own in Microsoft Entra (`EXPO_PUBLIC_MICROSOFT_CLIENT_ID`, the auth service's `AUTH_MICROSOFT_NATIVE_CLIENT_ID`). Never use the web's client: it is also the backend's connections client, and a public redirect on it would let anyone swap its codes without the secret. Give the app's registration personal and work accounts, a "Mobile and desktop applications" platform with the redirect URI `autogpt-app://auth/microsoft`, and the `xms_edov` optional claim in its ID token, as the web's has. The app asks Microsoft to sign the SHA-256 of a random nonce into the token and sends the server the nonce itself; the server takes a Microsoft ID token only from the app, only for the app's client, and only with that nonce. Without the client ID the app shows no Microsoft button.
+- **Microsoft** opens Microsoft's page in the browser sheet and swaps the code it gets for a token itself (PKCE, no secret), using an app registration of its own in Microsoft Entra (`EXPO_PUBLIC_MICROSOFT_CLIENT_ID`, the auth service's `AUTH_MICROSOFT_NATIVE_CLIENT_ID`). Never use the web's client: it is also the backend's connections client, and a public redirect on it would let anyone swap its codes without the secret. Give the app's registration personal and work accounts, a "Mobile and desktop applications" platform with the redirect URI `ntindle-autogpt://auth/microsoft`, and the `xms_edov` optional claim in its ID token, as the web's has. The app asks Microsoft to sign the SHA-256 of a random nonce into the token and sends the server the nonce itself; the server takes a Microsoft ID token only from the app, only for the app's client, and only with that nonce. Without the client ID the app shows no Microsoft button.
 - All three need a development or store build; Expo Go shows none of them.
 - A Google or Microsoft sign-in that would join an existing account for the first time, with an address the provider doesn't host (not Gmail or Outlook.com), needs a code the web emails, and the app has no page for one: the server refuses it, and the app says to sign in with the password.
 
@@ -112,18 +112,18 @@ The newest registration owns a phone's token, so the app registers again each ti
 
 Set these in `.env.local` (see `.env.example`). Trailing slashes are dropped.
 
-| Variable | Default | What it points at |
-| --- | --- | --- |
-| `EXPO_PUBLIC_FRONTEND_URL` | `http://localhost:3000` | The web app: sign-in (`/api/auth`) and the sign-up page the no-plan screen opens. |
-| `EXPO_PUBLIC_API_URL` | `http://localhost:8006` | The backend: chats and experts. |
-| `EXPO_PUBLIC_SENTRY_DSN` | none | Where crash and error reports go. Without it, or while developing, nothing is sent. |
-| `EXPO_PUBLIC_SENTRY_ENVIRONMENT` | `production` | The Sentry environment on each report; `eas.json` sets it per profile. |
-| `EXPO_PUBLIC_APP_STORE_ID` | none | The app's numeric App Store ID, for the update screen's button on iOS. Without it, iOS shows the screen with no button. |
-| `EXPO_PUBLIC_POSTHOG_KEY` | none | The PostHog project key for usage analytics. Without it, the app never asks and sends nothing; while developing, it asks but sends nothing. |
-| `EXPO_PUBLIC_POSTHOG_HOST` | `https://eu.i.posthog.com` | Where usage analytics go. |
-| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | none | The web app's Google client, which Google issues the sign-in token to. Without it, no Google button. |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | none | The iOS Google client in the same Google Cloud project. Without it, no Google button on iOS. |
-| `EXPO_PUBLIC_MICROSOFT_CLIENT_ID` | none | The app's own Microsoft client, which Microsoft issues the sign-in token to. Without it, no Microsoft button. |
+| Variable                           | Default                    | What it points at                                                                                                                           |
+| ---------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_FRONTEND_URL`         | `http://localhost:3000`    | The web app: sign-in (`/api/auth`) and the sign-up page the no-plan screen opens.                                                           |
+| `EXPO_PUBLIC_API_URL`              | `http://localhost:8006`    | The backend: chats and experts.                                                                                                             |
+| `EXPO_PUBLIC_SENTRY_DSN`           | none                       | Where crash and error reports go. Without it, or while developing, nothing is sent.                                                         |
+| `EXPO_PUBLIC_SENTRY_ENVIRONMENT`   | `production`               | The Sentry environment on each report; `eas.json` sets it per profile.                                                                      |
+| `EXPO_PUBLIC_APP_STORE_ID`         | none                       | The app's numeric App Store ID, for the update screen's button on iOS. Without it, iOS shows the screen with no button.                     |
+| `EXPO_PUBLIC_POSTHOG_KEY`          | none                       | The PostHog project key for usage analytics. Without it, the app never asks and sends nothing; while developing, it asks but sends nothing. |
+| `EXPO_PUBLIC_POSTHOG_HOST`         | `https://eu.i.posthog.com` | Where usage analytics go.                                                                                                                   |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | none                       | The web app's Google client, which Google issues the sign-in token to. Without it, no Google button.                                        |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | none                       | The iOS Google client in the same Google Cloud project. Without it, no Google button on iOS.                                                |
+| `EXPO_PUBLIC_MICROSOFT_CLIENT_ID`  | none                       | The app's own Microsoft client, which Microsoft issues the sign-in token to. Without it, no Microsoft button.                               |
 
 ## Builds
 
@@ -147,16 +147,16 @@ A `dev` build only signs in accounts that exist on the dev server. Someone with 
 
 Builds read the profile's `env` in `eas.json`, then the EAS environment named by the profile's `environment` (`dev` reads `preview`, `production` reads `production`). Set these in the Expo dashboard, under the project's environment variables:
 
-| Variable | Environments | Visibility | Why |
-| --- | --- | --- | --- |
-| `EXPO_PUBLIC_SENTRY_DSN` | preview, production | Plain text | Turns crash reporting on. It ships in the app, so it isn't a secret. |
-| `SENTRY_AUTH_TOKEN` | preview, production | Secret | Lets the build upload source maps to the `autogpt-mobile` project in the `significant-gravitas` Sentry org. |
-| `EXPO_PUBLIC_APP_STORE_ID` | production | Plain text | Once the App Store record exists. |
-| `EXPO_PUBLIC_POSTHOG_KEY` | preview, production | Plain text | Turns usage analytics on, for people who allow it. The project key ships in the app, so it isn't a secret. |
-| `EXPO_PUBLIC_POSTHOG_HOST` | preview, production | Plain text | Where usage analytics go. Without it, the EU host. |
-| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | preview, production | Plain text | Turns Google sign-in on. The same value as that server's `AUTH_GOOGLE_CLIENT_ID`: dev's for preview, prod's for production. |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | preview, production | Plain text | Google sign-in on iOS. Changing it needs a new build, not just an update. |
-| `EXPO_PUBLIC_MICROSOFT_CLIENT_ID` | preview, production | Plain text | Turns Microsoft sign-in on. The same value as that server's `AUTH_MICROSOFT_NATIVE_CLIENT_ID`: dev's for preview, prod's for production. |
+| Variable                           | Environments        | Visibility | Why                                                                                                                                      |
+| ---------------------------------- | ------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_SENTRY_DSN`           | preview, production | Plain text | Turns crash reporting on. It ships in the app, so it isn't a secret.                                                                     |
+| `SENTRY_AUTH_TOKEN`                | preview, production | Secret     | Lets the build upload source maps to the `autogpt-mobile` project in the `significant-gravitas` Sentry org.                              |
+| `EXPO_PUBLIC_APP_STORE_ID`         | production          | Plain text | Once the App Store record exists.                                                                                                        |
+| `EXPO_PUBLIC_POSTHOG_KEY`          | preview, production | Plain text | Turns usage analytics on, for people who allow it. The project key ships in the app, so it isn't a secret.                               |
+| `EXPO_PUBLIC_POSTHOG_HOST`         | preview, production | Plain text | Where usage analytics go. Without it, the EU host.                                                                                       |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | preview, production | Plain text | Turns Google sign-in on. The same value as that server's `AUTH_GOOGLE_CLIENT_ID`: dev's for preview, prod's for production.              |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | preview, production | Plain text | Google sign-in on iOS. Changing it needs a new build, not just an update.                                                                |
+| `EXPO_PUBLIC_MICROSOFT_CLIENT_ID`  | preview, production | Plain text | Turns Microsoft sign-in on. The same value as that server's `AUTH_MICROSOFT_NATIVE_CLIENT_ID`: dev's for preview, prod's for production. |
 
 ### Over-the-air updates
 

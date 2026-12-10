@@ -240,11 +240,14 @@ export async function uploadSessionFile(
     () => {
       const body = new FormData();
       // React Native's FormData takes a file by its URI.
-      body.append("file", formDataFile({
-        uri: file.uri,
-        name: file.name,
-        type: file.mimeType,
-      }));
+      body.append(
+        "file",
+        formDataFile({
+          uri: file.uri,
+          name: file.name,
+          type: file.mimeType,
+        }),
+      );
       return { method: "POST", body };
     },
     scopeHeaders,

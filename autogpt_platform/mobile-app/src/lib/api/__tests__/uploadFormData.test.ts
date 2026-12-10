@@ -24,6 +24,12 @@ const { convertFormDataAsync } = jest.requireActual(
   ) => Promise<{ body: Uint8Array; boundary: string }>;
 };
 
+jest.mock("@/lib/workspaceAccess", () => ({
+  ...jest.requireActual("@/lib/workspaceAccess"),
+  workspaceFetch: (...args: Parameters<typeof fetch>) =>
+    globalThis.fetch(...args),
+}));
+
 jest.mock("expo-file-system", () => ({
   File: jest.fn(),
 }));
@@ -68,7 +74,21 @@ describe("uploadSessionFile", () => {
     mockFileBytes(fileBytes);
 
     let capturedBody: FormData | undefined;
-    globalThis.fetch = jest.fn(async (_url: unknown, init?: RequestInit) => {
+    globalThis.fetch = jest.fn(async (url: unknown, init?: RequestInit) => {
+      if (String(url).endsWith("/api/tasks/conversation/sess-1/scope")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            organization_id: "saved-org",
+            team_id: "saved-team",
+          }),
+        } as Response;
+      }
+      expect(init?.headers).toMatchObject({
+        "X-Org-Id": "saved-org",
+        "X-Team-Id": "saved-team",
+      });
       capturedBody = init?.body as FormData;
       return {
         ok: true,
@@ -110,7 +130,21 @@ describe("uploadSessionFile", () => {
     mockFileBytes(fileBytes);
 
     const bodies: FormData[] = [];
-    globalThis.fetch = jest.fn(async (_url: unknown, init?: RequestInit) => {
+    globalThis.fetch = jest.fn(async (url: unknown, init?: RequestInit) => {
+      if (String(url).endsWith("/api/tasks/conversation/sess-1/scope")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            organization_id: "saved-org",
+            team_id: "saved-team",
+          }),
+        } as Response;
+      }
+      expect(init?.headers).toMatchObject({
+        "X-Org-Id": "saved-org",
+        "X-Team-Id": "saved-team",
+      });
       const formData = init?.body as FormData;
       bodies.push(formData);
       await convertFormDataAsync(formData, "TESTBOUNDARY");
@@ -170,7 +204,9 @@ describe("transcribe", () => {
       'content-disposition: form-data; name="audio"; filename="recording.m4a"',
     );
     expect(serialized).toContain("content-type: audio/m4a");
-    expect(serialized).toContain('content-disposition: form-data; name="context"');
+    expect(serialized).toContain(
+      'content-disposition: form-data; name="context"',
+    );
     expect(serialized).toContain("draft text");
   });
 
@@ -186,12 +222,18 @@ describe("transcribe", () => {
 
     globalThis.fetch = jest.fn(async (_url: unknown, init?: RequestInit) => {
       await convertFormDataAsync(init?.body as FormData, "TESTBOUNDARY");
-      return { ok: true, status: 200, json: async () => ({ text: "" }) } as Response;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ text: "" }),
+      } as Response;
     }) as unknown as typeof fetch;
 
-    await expect(transcribe("file:///cache/missing.m4a")).rejects.toMatchObject({
-      name: TranscribeError.name,
-      status: null,
-    });
+    await expect(transcribe("file:///cache/missing.m4a")).rejects.toMatchObject(
+      {
+        name: TranscribeError.name,
+        status: null,
+      },
+    );
   });
 });
