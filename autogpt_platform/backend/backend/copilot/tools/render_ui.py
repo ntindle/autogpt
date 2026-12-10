@@ -6,8 +6,7 @@ import orjson
 from pydantic import ValidationError
 
 from backend.copilot.model import ChatSession
-from backend.copilot.permissions import CopilotPermissions
-from backend.util.feature_flag import Flag, is_feature_enabled
+from backend.copilot.permissions import CopilotPermissions, all_known_tool_names
 
 from .base import BaseTool
 from .models import ErrorResponse, ResponseType, ToolResponseBase
@@ -65,7 +64,7 @@ class RenderUITool(BaseTool):
         ).from_outside()
 
 
-async def render_ui_disabled_tools(session: ChatSession) -> frozenset[str]:
+def render_ui_disabled_tools(session: ChatSession) -> frozenset[str]:
     """Hide visual tools where nobody would see their output.
 
     Chat platforms can't draw them, and text-only callers keep only the final
@@ -74,7 +73,7 @@ async def render_ui_disabled_tools(session: ChatSession) -> frozenset[str]:
     and became the user's own chat. Reading that off the provenance also
     covers threads opened before ``text_only_result`` existed.
     """
-    hidden = frozenset({RENDER_UI_TOOL})
+    hidden = frozenset(_VISUAL_TOOLS)
     metadata = session.metadata
     reports_back = (
         metadata.delegated_by_session_id is not None
@@ -86,9 +85,8 @@ async def render_ui_disabled_tools(session: ChatSession) -> frozenset[str]:
         or reports_back
         or not session.user_id
     ):
-        return frozenset(_VISUAL_TOOLS)
-    enabled = await is_feature_enabled(Flag.COPILOT_VISUAL_ANSWERS, session.user_id)
-    return frozenset() if enabled else hidden
+        return hidden
+    return frozenset()
 
 
 def shows_cards(output: Any) -> bool:
@@ -111,7 +109,8 @@ def without_render_ui(
 
     The session flag can't do this alone: a caller may resume a session made
     before the flag existed, or one a person reads. An allow-list naming only
-    visual tools is left alone, since emptying it would allow every tool.
+    visual tools becomes a deny-list of every tool, since emptying it would
+    allow them all.
     """
     base = permissions or CopilotPermissions()
     if not base.tools:
@@ -126,7 +125,11 @@ def without_render_ui(
             else base
         )
     kept = [tool for tool in base.tools if tool not in _VISUAL_TOOLS]
-    return base.model_copy(update={"tools": kept}) if kept else base
+    if kept:
+        return base.model_copy(update={"tools": kept})
+    return base.model_copy(
+        update={"tools": sorted(all_known_tool_names()), "tools_exclude": True}
+    )
 
 
 def _describe(error: ValidationError) -> str:
