@@ -176,7 +176,10 @@ async def test_planning_uses_configured_transport_and_model():
         AsyncMock(return_value=response),
     ) as provider:
         result = await planning_completion(
-            "Choose an owner", {"task": "sample kits"}, OwnerRecommendation
+            "Choose an owner",
+            {"task": "sample kits"},
+            OwnerRecommendation,
+            user_id="owner",
         )
     assert result.choice.assignee_id == "auto"
     assert provider.call_args.kwargs["model"] == "configured-model"

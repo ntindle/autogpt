@@ -991,6 +991,7 @@ async def schedule_chat_turn(
     expert_id: str | None = None,
     session_origin: str | None = None,
     session_source_platform: str | None = None,
+    session_surface: str | None = None,
     context: dict[str, str] | None = None,
     voice: bool = False,
     file_ids: list[str] | None = None,
@@ -1026,6 +1027,7 @@ async def schedule_chat_turn(
             expert_id=expert_id,
             session_origin=session_origin,
             session_source_platform=session_source_platform,
+            session_surface=session_surface,
             context=context,
             voice=voice,
             file_ids=file_ids,
@@ -1055,6 +1057,7 @@ async def _schedule_chat_turn_locked(
     expert_id: str | None = None,
     session_origin: str | None = None,
     session_source_platform: str | None = None,
+    session_surface: str | None = None,
     context: dict[str, str] | None = None,
     voice: bool = False,
     file_ids: list[str] | None = None,
@@ -1150,6 +1153,7 @@ async def _schedule_chat_turn_locked(
                     expert_id=expert_id,
                     origin=session_origin,
                     source_platform=session_source_platform,
+                    surface=session_surface,
                 )
 
         if is_duplicate:
@@ -1172,6 +1176,9 @@ async def _schedule_chat_turn_locked(
             llm_credential_id=llm_credential_id,
             permissions=permissions,
             request_arrival_at=request_arrival_at,
+            # The row's metadata rides with the turn, so the engine knows a
+            # row it finds stored, such as a hidden kickoff, for what it is.
+            message_metadata=message_metadata,
             impersonated=impersonated,
         )
         return turn_id

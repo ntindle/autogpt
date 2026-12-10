@@ -83,7 +83,7 @@ def setup_app_auth(mock_jwt_user, mock_shared_cache, test_user_id, monkeypatch):
 
     app.dependency_overrides[get_jwt_payload] = mock_jwt_user["get_jwt_payload"]
 
-    # Override get_request_context too — the real one queries Prisma to
+    # Override get_request_context too â€” the real one queries Prisma to
     # resolve the user's personal org when no X-Org-Id header is set,
     # which closes/leaks the test event loop across sync TestClient calls.
     async def _fake_request_context() -> RequestContext:
@@ -139,6 +139,7 @@ def setup_app_auth(mock_jwt_user, mock_shared_cache, test_user_id, monkeypatch):
     app.dependency_overrides.clear()
 
 
+@pytest.mark.usefixtures("blocks_run_in_process")
 def test_execute_graph_block_rechecks_live_permission_before_charge(
     mocker: pytest_mock.MockFixture,
 ) -> None:
@@ -168,6 +169,7 @@ def test_execute_graph_block_rechecks_live_permission_before_charge(
     block.execute.assert_not_called()
 
 
+@pytest.mark.usefixtures("blocks_run_in_process")
 def test_execute_graph_block_releases_transaction_during_provider_iteration(
     mocker: pytest_mock.MockFixture,
 ) -> None:
@@ -189,7 +191,7 @@ def test_execute_graph_block_releases_transaction_during_provider_iteration(
     async def charge(**_kwargs):
         assert active is True
 
-    block = Mock(disabled=False, execution_timeout_seconds=5)
+    block = Mock(disabled=False, direct_run_timeout_seconds=5)
     block.execute = execute
     mocker.patch("backend.api.features.blocks.routes.get_block", return_value=block)
     mocker.patch(
@@ -438,7 +440,7 @@ def test_create_new_graph_rejects_cross_org_team(
     """A team in another org never appears in the caller's team list -> 400.
 
     get_user_team_ids only returns teams within the caller's org, so a
-    cross-org team is indistinguishable from a non-member team here — both
+    cross-org team is indistinguishable from a non-member team here â€” both
     reject. We assert the org-scoped list can't be bypassed by a foreign id."""
     create_graph_mock, _ = _mock_graph_create_pipeline(
         mocker, _saved_graph_model(test_user_id)
@@ -573,7 +575,7 @@ def test_update_graph_does_not_inherit_team_from_another_org(
     mocker: pytest_mock.MockFixture, test_user_id: str
 ) -> None:
     """A version owned by a different org must not have its team id stamped
-    onto a row tagged with the request's org — fall back to org-home."""
+    onto a row tagged with the request's org â€” fall back to org-home."""
     create_graph_mock = _mock_update_graph_pipeline(
         mocker,
         _existing_version(team_id="team-in-other-org", organization_id="other-org"),
@@ -589,7 +591,7 @@ def test_update_graph_does_not_inherit_team_from_another_org(
 def test_update_graph_syncs_library_agent_tenancy(
     mocker: pytest_mock.MockFixture, test_user_id: str
 ) -> None:
-    """Moving a version to another team must re-tag the library entry too —
+    """Moving a version to another team must re-tag the library entry too â€”
     list badges and team filters read org/team off the LibraryAgent row."""
     create_graph_mock = _mock_update_graph_pipeline(
         mocker,
@@ -950,7 +952,7 @@ def test_create_api_key_rejects_non_member_team(
 def test_create_api_key_rejects_empty_team_id(
     mocker: pytest_mock.MockFixture,
 ) -> None:
-    """An empty-string team_id is an invalid team, not "unset" — it must be
+    """An empty-string team_id is an invalid team, not "unset" â€” it must be
     rejected rather than falling through to the request-context team."""
     _override_ctx_team("test-team")
     create_mock = mocker.patch(
@@ -1063,7 +1065,7 @@ def test_create_api_key_rejects_ctx_team_user_not_member(
     mocker: pytest_mock.MockFixture,
 ) -> None:
     """Defense-in-depth: a ctx team the caller isn't an active member of is
-    re-validated and rejected with 400 — no key minted."""
+    re-validated and rejected with 400 â€” no key minted."""
     _override_ctx_team("test-team")
     create_mock = mocker.patch(
         "backend.api.features.api_keys.routes.api_key_db.create_api_key",

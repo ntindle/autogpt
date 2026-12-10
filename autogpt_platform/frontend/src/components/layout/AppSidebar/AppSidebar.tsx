@@ -20,7 +20,7 @@ import {
   FlowIcon,
   Folder01Icon,
   GridViewIcon,
-  Home10Icon,
+  Home03Icon,
   NoteEditIcon,
   Store01Icon,
 } from "@hugeicons/core-free-icons";
@@ -97,7 +97,7 @@ function HomeIcon() {
 
   return (
     <Icon
-      icon={Home10Icon}
+      icon={Home03Icon}
       tone="emphasis-soft"
       className="size-4 group-data-[collapsible=icon]:size-4.5"
     />

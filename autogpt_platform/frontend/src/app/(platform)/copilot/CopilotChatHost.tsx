@@ -2,6 +2,7 @@
 import { TaskConversationContext } from "./components/TaskConversationContext/TaskConversationContext";
 import { ChatContainer } from "./components/ChatContainer/ChatContainer";
 import { ChatSenderRegistration } from "./components/ChatSenderRegistration/ChatSenderRegistration";
+import { InterviewSurfaceContext } from "./components/ChatMessagesContainer/InterviewSurfaceContext";
 import type { FloatingControls } from "./components/ChatMessagesContainer/components/ThreadHeader";
 import { LocalPCBadge } from "./components/LocalPCBadge/LocalPCBadge";
 import { LocalPCComputerUseConsent } from "./components/LocalPCComputerUseConsent/LocalPCComputerUseConsent";
@@ -128,6 +129,7 @@ function ChatHostView({
     sessionSentFrom,
     sessionAutopilotMode,
     sessionIsMultiplayer,
+    isInterviewSession,
     chatLlmAuthProvider,
     expertIdentity,
     isResolvingExpertIdentity,
@@ -212,61 +214,63 @@ function ChatHostView({
             <TaskConversationContext sessionId={sessionId} />
           ) : null}
           <div className="min-h-0 flex-1 overflow-hidden">
-            <ChatContainer
-              isUsageRefused={!!rateLimitMessage || usageRefresh.guarded}
-              usageFailure={platformLimitFailure}
-              onDismissUsage={dismissAfterProviderChange}
-              usageRefresh={usageRefresh}
-              usage={usage}
-              chatAuthProvider={chatLlmAuthProvider}
-              messages={messages}
-              status={status}
-              error={error}
-              sessionId={sessionId}
-              sessionOrganizationId={sessionOrganizationId}
-              sessionTeamId={sessionTeamId}
-              sessionChatStatus={sessionChatStatus}
-              sessionSentFrom={sessionSentFrom}
-              sessionAutopilotMode={sessionAutopilotMode}
-              isLoadingSession={isLoadingSession}
-              isSessionError={isSessionError}
-              isSessionNotFound={isSessionNotFound}
-              removedChat={removedChat}
-              isCreatingSession={isCreatingSession}
-              isReconnecting={isReconnecting}
-              isFinishProbing={isFinishProbing}
-              isRestoringActiveSession={isRestoringActiveSession}
-              restoreStatusMessage={restoreStatusMessage}
-              activeStreamStartedAt={activeStreamStartedAt}
-              isUserStopping={isUserStopping}
-              onCreateSession={createSession}
-              onSend={onSend}
-              onStartTask={onStartTask}
-              onResendUnconfirmed={onResendUnconfirmed}
-              onStop={stop}
-              onEnqueue={onEnqueue}
-              queuedMessages={queuedMessages}
-              isUploadingFiles={isUploadingFiles}
-              pendingSend={pendingSend}
-              hasMoreMessages={hasMoreMessages}
-              isLoadingMore={isLoadingMore}
-              onLoadMore={loadMore}
-              droppedFiles={droppedFiles}
-              onDroppedFilesConsumed={onDroppedFilesConsumed}
-              turnStats={turnStats}
-              expertIdentity={expertIdentity}
-              isResolvingExpertIdentity={isResolvingExpertIdentity}
-              isAdoptingExpertSession={isAdoptingExpertSession}
-              isKickoffStarting={isKickoffStarting}
-              createTeamId={createTeamId}
-              onCreateTeamChange={setCreateTeamId}
-              isTeamContextReady={isTeamContextReady}
-              canSelectCreateTeam={canSelectCreateTeam}
-              onBackendTurn={followBackendTurn}
-              floatingControls={floatingControls}
-              isLocalSession={isLocalSession}
-              sessionIsMultiplayer={sessionIsMultiplayer}
-            />
+            <InterviewSurfaceContext value={isInterviewSession}>
+              <ChatContainer
+                isUsageRefused={!!rateLimitMessage || usageRefresh.guarded}
+                usageFailure={platformLimitFailure}
+                onDismissUsage={dismissAfterProviderChange}
+                usageRefresh={usageRefresh}
+                usage={usage}
+                chatAuthProvider={chatLlmAuthProvider}
+                messages={messages}
+                status={status}
+                error={error}
+                sessionId={sessionId}
+                sessionOrganizationId={sessionOrganizationId}
+                sessionTeamId={sessionTeamId}
+                sessionChatStatus={sessionChatStatus}
+                sessionSentFrom={sessionSentFrom}
+                sessionAutopilotMode={sessionAutopilotMode}
+                isLoadingSession={isLoadingSession}
+                isSessionError={isSessionError}
+                isSessionNotFound={isSessionNotFound}
+                removedChat={removedChat}
+                isCreatingSession={isCreatingSession}
+                isReconnecting={isReconnecting}
+                isFinishProbing={isFinishProbing}
+                isRestoringActiveSession={isRestoringActiveSession}
+                restoreStatusMessage={restoreStatusMessage}
+                activeStreamStartedAt={activeStreamStartedAt}
+                isUserStopping={isUserStopping}
+                onCreateSession={createSession}
+                onSend={onSend}
+                onStartTask={onStartTask}
+                onResendUnconfirmed={onResendUnconfirmed}
+                onStop={stop}
+                onEnqueue={onEnqueue}
+                queuedMessages={queuedMessages}
+                isUploadingFiles={isUploadingFiles}
+                pendingSend={pendingSend}
+                hasMoreMessages={hasMoreMessages}
+                isLoadingMore={isLoadingMore}
+                onLoadMore={loadMore}
+                droppedFiles={droppedFiles}
+                onDroppedFilesConsumed={onDroppedFilesConsumed}
+                turnStats={turnStats}
+                expertIdentity={expertIdentity}
+                isResolvingExpertIdentity={isResolvingExpertIdentity}
+                isAdoptingExpertSession={isAdoptingExpertSession}
+                isKickoffStarting={isKickoffStarting}
+                createTeamId={createTeamId}
+                onCreateTeamChange={setCreateTeamId}
+                isTeamContextReady={isTeamContextReady}
+                canSelectCreateTeam={canSelectCreateTeam}
+                onBackendTurn={followBackendTurn}
+                floatingControls={floatingControls}
+                isLocalSession={isLocalSession}
+                sessionIsMultiplayer={sessionIsMultiplayer}
+              />
+            </InterviewSurfaceContext>
           </div>
           <RateLimitGate
             refreshState={usageRefresh}

@@ -24,6 +24,7 @@ import {
   resourceKey,
   type ResourceScope,
 } from "./resourceScope";
+import { formDataFile } from "./formDataFile";
 
 export interface WorkspaceFile extends ResourceScope {
   id: string;
@@ -239,11 +240,11 @@ export async function uploadSessionFile(
     () => {
       const body = new FormData();
       // React Native's FormData takes a file by its URI.
-      body.append("file", {
+      body.append("file", formDataFile({
         uri: file.uri,
         name: file.name,
         type: file.mimeType,
-      } as unknown as Blob);
+      }));
       return { method: "POST", body };
     },
     scopeHeaders,

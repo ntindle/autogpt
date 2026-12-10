@@ -8,7 +8,7 @@ import { createStyles, radius, spacing, type, useColors } from "@/lib/theme";
 
 import { messageFiles } from "../attachmentHelpers";
 import { messageNotice } from "../notice";
-import { groupParts } from "../steps";
+import { groupParts, splitLiveTail } from "../steps";
 import { Markdown } from "./Markdown";
 import { NoticeCard } from "./NoticeCard/NoticeCard";
 import { OnboardingCard } from "./OnboardingCard/OnboardingCard";
@@ -74,22 +74,15 @@ export function MessageBubble({
 
   // A notice has no parts of its own; a stream resumed onto it still shows.
   const notice = messageNotice(message.metadata);
-  const blocks = groupParts(message.parts);
+  const { visibleBlocks } = splitLiveTail(groupParts(message.parts), isLive);
   return (
     <View style={styles.assistant}>
       {notice ? (
         <NoticeCard notice={notice} sessionID={sessionID} expertID={expertID} onToast={onToast} />
       ) : null}
-      {blocks.map((block, index) => {
+      {visibleBlocks.map((block) => {
         if (block.kind === "text") {
           return <Markdown key={block.key} text={block.text} />;
-        }
-        if (block.kind === "thinking") {
-          return (
-            <Text key={block.key} style={styles.thinking}>
-              Thinking…
-            </Text>
-          );
         }
         if (block.kind === "onboarding") {
           return (
@@ -115,13 +108,10 @@ export function MessageBubble({
             />
           );
         }
-        return (
-          <StepsBlock
-            key={block.key}
-            steps={block.steps}
-            isLive={isLive && index === blocks.length - 1}
-          />
-        );
+        if (block.kind === "steps") {
+          return <StepsBlock key={block.key} steps={block.steps} />;
+        }
+        return null;
       })}
     </View>
   );
@@ -155,5 +145,4 @@ const useStyles = createStyles((colors) => ({
   },
   fileName: { ...type.small, color: colors.textSecondary, flexShrink: 1 },
   assistant: { gap: spacing.sm },
-  thinking: { ...type.small, color: colors.textTertiary },
 }));
