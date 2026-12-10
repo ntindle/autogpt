@@ -16,3 +16,17 @@ export const APP_SCHEME = appConfig.expo.scheme;
 
 export const ACCESS_LOGIN_ORIGIN =
   process.env.EXPO_PUBLIC_ACCESS_LOGIN_ORIGIN || "";
+// Google sign-in. The web client is the one the auth service verifies Google's
+// tokens against (its AUTH_GOOGLE_CLIENT_ID); iOS also needs its own client in
+// the same Google Cloud project. Without them the app offers no Google button.
+export const GOOGLE_WEB_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || "";
+
+export const GOOGLE_IOS_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || "";
+
+// Microsoft sign-in: the app's own public Microsoft client (the server's
+// AUTH_MICROSOFT_NATIVE_CLIENT_ID), never the web's. Without it the app
+// offers no Microsoft button.
+export const MICROSOFT_CLIENT_ID =
+  process.env.EXPO_PUBLIC_MICROSOFT_CLIENT_ID || "";
