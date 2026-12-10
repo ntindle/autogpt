@@ -65,6 +65,7 @@ async def generate_task_suggestion(user_id: str, task: WorkspaceTask) -> None:
             _PROMPT,
             inputs.context,
             OwnerRecommendation,
+            user_id=user_id,
         )
         suggestion = resolve_candidate(
             candidates, response.choice.assignee_id, response.choice.reason

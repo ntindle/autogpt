@@ -82,6 +82,7 @@ async def generate_task_breakdown(user_id: str, task: WorkspaceTask) -> None:
                 ],
             },
             ProposedBreakdown,
+            user_id=user_id,
         )
         steps = resolve_steps(response, candidates, preview.id)
     except Exception:

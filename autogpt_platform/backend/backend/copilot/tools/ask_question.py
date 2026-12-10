@@ -11,6 +11,7 @@ from backend.api.features.tasks.models import (
 )
 from backend.api.features.tasks.question_routing import pending_human_questions
 from backend.copilot.model import ChatSession, PendingQuestion
+from backend.copilot.onboarding_interview import is_onboarding_interview
 from backend.data.db_accessors import chat_db, tasks_db
 
 from .base import BaseTool
@@ -126,6 +127,15 @@ class AskQuestionTool(BaseTool):
             raise ValueError(
                 "ask_question requires at least one valid question in 'questions'"
             )
+        if session and is_onboarding_interview(session):
+            # One line each: the card's answer quotes a question by its first
+            # line, and an interview reads what follows as the person's words.
+            questions = [
+                question.model_copy(
+                    update={"question": " ".join(question.question.split())}
+                )
+                for question in questions
+            ]
 
         targeted = any(q.target_kind != "human" for q in questions)
         if targeted and not (

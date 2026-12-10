@@ -7,6 +7,7 @@ from backend.api.features.onboarding_dump.parsing import parse_response_json
 from backend.api.features.tasks.models import TaskAssignee
 from backend.api.features.tasks.service import task_assignees
 from backend.copilot.config import ChatConfig
+from backend.copilot.rate_limit import enforce_payment_paywall
 from backend.copilot.transport_routing import routing_kwargs_for_chat_transport
 from backend.data.db_accessors import experts_db
 from backend.util.llm.providers import ProviderResponse, call_provider
@@ -41,7 +42,10 @@ async def planning_roster(
     return candidates, roster
 
 
-async def planning_completion(prompt: str, context: dict, response_model: type[T]) -> T:
+async def planning_completion(
+    prompt: str, context: dict, response_model: type[T], *, user_id: str
+) -> T:
+    await enforce_payment_paywall(user_id)
     routing = routing_kwargs_for_chat_transport()
     if not routing.api_key and routing.provider != "ollama":
         raise ValueError("Configure a model provider for task planning")
