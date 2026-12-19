@@ -4,9 +4,10 @@
 `.github/personal-mainline.json`. It is the default branch of `ntindle/autogpt`.
 
 - `personal/tasks` contains the Tasks workspace and task-directed agent work.
-- `personal/orgs` contains organizations, teams, and scoped resources. It moved
-  to `Significant-Gravitas/AutoGPT` on 2026-12-07, and changes to it go through
-  pull requests there.
+- `personal/orgs` (organizations, teams, and scoped resources) moved to
+  `Significant-Gravitas/AutoGPT` on 2026-12-07 and lands into `dev` there in
+  steps. Since 2026-12-19 it isn't listed in the manifest: its work reaches
+  `mainline` only through `dev`.
 
 A plain name in the manifest is a branch on this fork. An entry with a
 `repository` is a branch that lives in that repository.

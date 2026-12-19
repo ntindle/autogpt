@@ -7,10 +7,6 @@
   "mainline": "mainline",
   "branches": [
     "personal/tasks",
-    {
-      "branch": "personal/orgs",
-      "repository": "Significant-Gravitas/AutoGPT"
-    },
     "personal/openui",
     "personal/mobile"
   ]
